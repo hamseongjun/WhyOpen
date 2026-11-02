@@ -1,0 +1,185 @@
+package com.example.whyopen.data;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+
+import androidx.lifecycle.LiveData;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * 화면·서비스가 DB를 쓸 때 거치는 유일한 창구.
+ * - 쓰기와 일회성 읽기: 백그라운드 스레드(io)에서 실행, 결과는 Callback으로 메인 스레드에 전달
+ * - 화면용 읽기: LiveData 그대로 반환 → Activity에서 observe
+ */
+public class UsageRepository {
+
+    /** 같은 앱을 이 시간 안에 다시 열면 같은 세션으로 이어 붙이고 팝업을 띄우지 않음 */
+    public static final long REOPEN_WINDOW_MS = 30_000L;
+
+    /** onAppOpened 결과: 팝업이 필요 없을 때 */
+    public static final long NO_POPUP = -1L;
+
+    public interface Callback<T> {
+        void onResult(T result);
+    }
+
+    private static volatile UsageRepository INSTANCE;
+
+    private final AppDao dao;
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final Handler main = new Handler(Looper.getMainLooper());
+
+    private UsageRepository(Context context) {
+        dao = AppDatabase.getInstance(context).appDao();
+    }
+
+    public static UsageRepository getInstance(Context context) {
+        if (INSTANCE == null) {
+            synchronized (UsageRepository.class) {
+                if (INSTANCE == null) INSTANCE = new UsageRepository(context);
+            }
+        }
+        return INSTANCE;
+    }
+
+    private <T> void post(Callback<T> cb, T value) {
+        if (cb != null) main.post(() -> cb.onResult(value));
+    }
+
+    // =====================================================================
+    // 1) 실행 감지 서비스(팝업 담당)에서 호출
+    // =====================================================================
+
+    /**
+     * 지정 앱이 '앞으로 나왔을 때' 한 번 호출 (같은 앱이 계속 켜져 있는 동안 반복 호출하지 않기).
+     * 결과: 새 세션 id → 이 id로 팝업을 띄움 / NO_POPUP → 팝업 띄우지 않음
+     */
+    public void onAppOpened(String pkg, long now, Callback<Long> cb) {
+        io.execute(() -> {
+            UsageSession last = dao.getLastSession(pkg);
+            if (last != null) {
+                if (last.endTime == null) {          // 이미 사용 중으로 기록됨
+                    post(cb, NO_POPUP);
+                    return;
+                }
+                if (now - last.endTime < REOPEN_WINDOW_MS) {   // 30초 규칙
+                    dao.reopenSession(last.id);
+                    post(cb, NO_POPUP);
+                    return;
+                }
+            }
+            long id = dao.insertSession(new UsageSession(pkg, now));
+            post(cb, id);
+        });
+    }
+
+    /** 앱이 백그라운드로 갔을 때 */
+    public void onAppClosed(String pkg, long now) {
+        io.execute(() -> dao.closeOpenSessions(pkg, now));
+    }
+
+    /** 팝업에서 이유를 고르고 확인을 눌렀을 때 (memo는 없으면 null) */
+    public void saveReason(long sessionId, long reasonId, String memo) {
+        io.execute(() -> dao.setReason(sessionId, reasonId, memo));
+    }
+
+    /** 팝업에서 메모만 쓰고 이유는 고르지 않았을 때 */
+    public void saveMemoOnly(long sessionId, String memo) {
+        io.execute(() -> dao.setReason(sessionId, null, memo));
+    }
+
+    /** 팝업에서 건너뛰기를 눌렀을 때 */
+    public void skipReason(long sessionId) {
+        io.execute(() -> dao.markSkipped(sessionId));
+    }
+
+    /** 서비스가 (재)시작될 때 한 번: 비정상 종료로 열린 채 남은 세션 정리 */
+    public void closeStaleSessions(long now) {
+        io.execute(() -> dao.closeAllOpenSessions(now));
+    }
+
+    /** 팝업 대상 앱 목록 (서비스가 시작할 때·설정이 바뀔 때 다시 불러오기) */
+    public void getPopupPackages(Callback<Set<String>> cb) {
+        io.execute(() -> post(cb, new HashSet<>(dao.getPopupPackages())));
+    }
+
+    /** 팝업에 보여 줄 이유 목록 (서비스에서는 LiveData 대신 이걸 사용) */
+    public void getReasons(Callback<List<Reason>> cb) {
+        io.execute(() -> post(cb, dao.getReasons()));
+    }
+
+    // =====================================================================
+    // 2) 설정 화면 (추적 앱 지정 · 이유 등록)
+    // =====================================================================
+
+    public LiveData<List<TrackedApp>> observeTrackedApps() {
+        return dao.observeTrackedApps();
+    }
+
+    public void setTrackedApp(String pkg, String label, boolean popupEnabled) {
+        io.execute(() -> dao.upsertTrackedApp(new TrackedApp(pkg, label, popupEnabled)));
+    }
+
+    public void removeTrackedApp(TrackedApp app) {
+        io.execute(() -> dao.deleteTrackedApp(app));
+    }
+
+    public LiveData<List<Reason>> observeReasons() {
+        return dao.observeReasons();
+    }
+
+    public void addReason(String label) {
+        io.execute(() -> dao.insertReason(new Reason(label, dao.nextReasonOrder())));
+    }
+
+    public void updateReason(Reason reason) {
+        io.execute(() -> dao.updateReason(reason));
+    }
+
+    public void deleteReason(Reason reason) {
+        io.execute(() -> dao.deleteReason(reason));
+    }
+
+    // =====================================================================
+    // 3) 대시보드 · 리포트
+    // =====================================================================
+
+    public LiveData<List<UsageSession>> observeSessions(long from, long to) {
+        return dao.observeSessions(from, to);
+    }
+
+    public LiveData<List<UsageTotal>> observeTotalsByReason(long from, long to) {
+        return dao.observeTotalsByReason(from, to);
+    }
+
+    public LiveData<List<UsageTotal>> observeTotalsByAppAndReason(long from, long to) {
+        return dao.observeTotalsByAppAndReason(from, to);
+    }
+
+    // =====================================================================
+    // 4) 개발용: 가짜 데이터 넣기 (대시보드 테스트용, 출시 전 삭제)
+    // =====================================================================
+
+    public void seedFakeSessions(long now) {
+        io.execute(() -> {
+            String[] apps = {"com.instagram.android", "com.google.android.youtube", "com.kakao.talk"};
+            List<Reason> reasons = dao.getReasons();
+            java.util.Random rnd = new java.util.Random(42);
+            for (int i = 0; i < 30; i++) {
+                long start = now - (long) (rnd.nextDouble() * 7 * 24 * 60 * 60 * 1000L); // 최근 7일
+                UsageSession s = new UsageSession(apps[rnd.nextInt(apps.length)], start);
+                s.durationMs = (1 + rnd.nextInt(40)) * 60_000L;                       // 1~40분
+                s.endTime = start + s.durationMs;
+                int pick = rnd.nextInt(reasons.size() + 1);                            // 가끔 미입력
+                if (pick < reasons.size()) s.reasonId = reasons.get(pick).id; else s.skipped = true;
+                dao.insertSession(s);
+            }
+        });
+    }
+}
