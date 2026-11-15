@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 온보딩 · 추적 앱 · 이유 팝업 · 상주 알림에서 쓰는 글자 (설정·팝업 담당) -->
+<resources>
+    <!-- 온보딩: 권한 -->
+    <string name="onboarding_perm_title">시작하기 전에</string>
+    <string name="onboarding_perm_subtitle">앱을 켜는 순간을 알아채고 이유를 물으려면 아래 권한이 필요해요.</string>
+    <string name="onboarding_perm_hint">위의 두 권한(사용 정보 접근, 다른 앱 위에 표시)은 꼭 필요해요. 나머지 둘은 허용하면 기록이 끊기지 않아요.</string>
+    <string name="onboarding_next">다음</string>
+    <string name="perm_allow">허용하기</string>
+    <string name="perm_status_granted">허용됨</string>
+    <string name="perm_status_needed">아직 허용하지 않음</string>
+    <string name="perm_usage_title">사용 정보 접근</string>
+    <string name="perm_usage_desc">어떤 앱이 언제 켜졌는지 알기 위해 필요해요.</string>
+    <string name="perm_overlay_title">다른 앱 위에 표시</string>
+    <string name="perm_overlay_desc">켠 앱 위에 이유를 묻는 창을 띄우기 위해 필요해요.</string>
+    <string name="perm_notification_title">알림</string>
+    <string name="perm_notification_desc">기록이 켜져 있다는 것을 알림으로 보여 주기 위해 필요해요.</string>
+    <string name="perm_battery_title">배터리 최적화 제외</string>
+    <string name="perm_battery_desc">휴대폰이 기록을 마음대로 끄지 않게 하기 위해 필요해요.</string>
+
+    <!-- 온보딩: 기본 이유 확인 -->
+    <string name="onboarding_reason_title">이렇게 물어볼게요</string>
+    <string name="onboarding_reason_subtitle">앱을 켜면 아래 이유 중 하나를 고르게 돼요. 맞는 게 없으면 직접 쓸 수 있고, 나중에 바꿀 수도 있어요.</string>
+    <string name="onboarding_start">기록 시작</string>
+    <string name="onboarding_back_to_apps">추적할 앱 다시 고르기</string>
+
+    <!-- 추적 앱 -->
+    <string name="tracked_title">추적할 앱</string>
+    <string name="tracked_subtitle">많이 쓴 순서예요. 스위치를 켠 앱의 사용 시간을 기록해요.</string>
+    <string name="tracked_popup">켤 때 이유 묻기</string>
+    <string name="tracked_done">완료</string>
+    <string name="tracked_need_one">추적할 앱을 하나 이상 골라 주세요</string>
+    <string name="tracked_usage_none">최근 7일 사용 기록 없음</string>
+    <string name="tracked_usage_hm">최근 7일 %1$d시간 %2$d분</string>
+    <string name="tracked_usage_m">최근 7일 %1$d분</string>
+
+    <!-- 이유 팝업 -->
+    <string name="popup_app_opened">%1$s 앱을 열었어요</string>
+    <string name="popup_question">왜 켰나요?</string>
+    <string name="popup_write">+ 직접 쓰기</string>
+    <string name="popup_skip">건너뛰기</string>
+    <string name="popup_pause">%1$d분 일시정지</string>
+    <string name="popup_write_hint">이유를 짧게 적어 주세요</string>
+    <string name="popup_write_empty">이유를 적어 주세요</string>
+    <string name="popup_add_option">다음부터 선택지로 보여 주기</string>
+    <string name="popup_back">뒤로</string>
+    <string name="popup_save">저장</string>
+
+    <!-- 상주 알림 -->
+    <string name="notification_channel_name">기록 상태</string>
+    <string name="notification_channel_desc">기록이 켜져 있는 동안 계속 보이는 알림</string>
+    <string name="notification_watching_title">기록 중</string>
+    <string name="notification_watching_text">앱 %1$d개를 살펴보는 중</string>
+    <string name="notification_watching_text_count">앱 %1$d개를 살펴보는 중 · 오늘 이유 기록 %2$d회</string>
+    <string name="notification_paused_title">일시정지 중</string>
+    <string name="notification_paused_text">%1$s에 다시 기록을 시작해요</string>
+    <string name="notification_resume">지금 다시 시작</string>
+
+    <!-- 임시: 홈 화면이 만들어지기 전까지 쓰는 버튼 -->
+    <string name="temp_open_tracked_apps">추적 앱 설정 (임시)</string>
+</resources>

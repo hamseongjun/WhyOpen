@@ -79,6 +79,10 @@ public interface AppDao {
     @Query("SELECT * FROM usage_session WHERE startTime BETWEEN :from AND :to ORDER BY startTime DESC")
     LiveData<List<UsageSession>> observeSessions(long from, long to);
 
+    /** 팝업에서 '일시정지'를 눌렀을 때: 방금 만들어진 세션을 없던 것으로 한다 */
+    @Query("DELETE FROM usage_session WHERE id = :id")
+    void deleteSession(long id);
+
     // ---------- 통계 (FR5) ----------
     @Query("SELECT NULL AS packageName, s.reasonId AS reasonId, r.label AS label, " +
            "SUM(s.durationMs) AS totalMs, COUNT(*) AS count " +
