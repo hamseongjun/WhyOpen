@@ -28,6 +28,7 @@ UsageRepository repo = UsageRepository.getInstance(context);
 ### 규칙
 - **세션은 앱이 켜질 때 먼저 저장되고**, 팝업은 이유만 채운다 → 팝업을 무시해도 시간은 기록됨
 - **30초 규칙**은 `onAppOpened` 안에서 처리됨 → 같은 앱을 30초 내 재실행하면 이전 세션을 이어 쓰고 `NO_POPUP` 반환
+  - 단, 그 세션에 이유가 아직 없으면(건너뛰기·직접 쓰기 제외) `NO_POPUP` 대신 이전 세션 id를 반환 → 팝업을 다시 띄움
 - `onAppOpened`는 **앱이 앞으로 나올 때 한 번만** 호출 (감지 루프에서 매번 부르지 않기)
 - 이유 미입력·건너뛰기 모두 `reasonId == null` → 통계에서 `label == null`이면 "미입력"으로 표시
 - 시간은 모두 `System.currentTimeMillis()` 기준 ms

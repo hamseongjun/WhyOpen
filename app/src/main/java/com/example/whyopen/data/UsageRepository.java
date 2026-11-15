@@ -58,7 +58,8 @@ public class UsageRepository {
 
     /**
      * 지정 앱이 '앞으로 나왔을 때' 한 번 호출 (같은 앱이 계속 켜져 있는 동안 반복 호출하지 않기).
-     * 결과: 새 세션 id → 이 id로 팝업을 띄움 / NO_POPUP → 팝업 띄우지 않음
+     * 결과: 세션 id → 이 id로 팝업을 띄움 / NO_POPUP → 팝업 띄우지 않음
+     * (30초 안에 다시 연 경우에도, 이유를 아직 남기지 않았으면 이전 세션 id를 돌려준다)
      */
     public void onAppOpened(String pkg, long now, Callback<Long> cb) {
         io.execute(() -> {
@@ -70,13 +71,20 @@ public class UsageRepository {
                 }
                 if (now - last.endTime < REOPEN_WINDOW_MS) {   // 30초 규칙
                     dao.reopenSession(last.id);
-                    post(cb, NO_POPUP);
+                    // 이유를 아직 남기지 않은 세션이면 다시 묻도록 그 세션 id를 돌려준다
+                    // (건너뛰기를 눌렀거나 직접 쓴 세션은 이미 답한 것이라 다시 묻지 않음)
+                    post(cb, isUnanswered(last) ? last.id : NO_POPUP);
                     return;
                 }
             }
             long id = dao.insertSession(new UsageSession(pkg, now));
             post(cb, id);
         });
+    }
+
+    /** 팝업에 아직 답하지 않은 세션인지: 이유도 메모도 없고 건너뛰기도 누르지 않음 */
+    private static boolean isUnanswered(UsageSession s) {
+        return s.reasonId == null && !s.skipped && (s.memo == null || s.memo.isEmpty());
     }
 
     /** 앱이 백그라운드로 갔을 때 */
@@ -97,6 +105,11 @@ public class UsageRepository {
     /** 팝업에서 건너뛰기를 눌렀을 때 */
     public void skipReason(long sessionId) {
         io.execute(() -> dao.markSkipped(sessionId));
+    }
+
+    /** 팝업에서 일시정지를 눌렀을 때: 방금 만들어진 세션을 지운다 (이번 실행은 기록하지 않음) */
+    public void deleteSession(long sessionId) {
+        io.execute(() -> dao.deleteSession(sessionId));
     }
 
     /** 서비스가 (재)시작될 때 한 번: 비정상 종료로 열린 채 남은 세션 정리 */
@@ -136,6 +149,11 @@ public class UsageRepository {
 
     public void addReason(String label) {
         io.execute(() -> dao.insertReason(new Reason(label, dao.nextReasonOrder())));
+    }
+
+    /** 이유를 추가하고 새 id를 돌려받는다 (팝업의 '직접 쓰기 → 선택지로 추가'에서 사용) */
+    public void addReason(String label, Callback<Long> cb) {
+        io.execute(() -> post(cb, dao.insertReason(new Reason(label, dao.nextReasonOrder()))));
     }
 
     public void updateReason(Reason reason) {

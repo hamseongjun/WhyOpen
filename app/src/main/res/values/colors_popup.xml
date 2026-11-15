@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 이유 팝업 전용 색. 팝업은 다크 모드와 상관없이 항상 밝은 카드로 보여 준다 -->
+<resources>
+    <color name="popup_card">#FFFFFFFF</color>
+    <color name="popup_text">#FF1F2A44</color>
+    <color name="popup_text_sub">#FF6B7280</color>
+    <color name="popup_chip">#FFF1F3F8</color>
+    <color name="popup_chip_stroke">#FFD5D9E2</color>
+    <color name="popup_accent">#FFFF6B4A</color>
+    <color name="popup_ripple">#22000000</color>
+</resources>
