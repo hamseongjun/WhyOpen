@@ -41,5 +41,6 @@ public class MainActivity extends AppCompatActivity {
         // [설정·팝업 담당] 임시 버튼: 홈 화면이 만들어지면 설정 화면으로 옮긴다
         findViewById(R.id.btnTrackedApps).setOnClickListener(v ->
                 startActivity(new Intent(this, TrackedAppsActivity.class)));
+
     }
 }

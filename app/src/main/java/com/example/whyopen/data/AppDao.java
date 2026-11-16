@@ -97,4 +97,11 @@ public interface AppDao {
            "WHERE s.startTime BETWEEN :from AND :to AND s.endTime IS NOT NULL " +
            "GROUP BY s.packageName, s.reasonId ORDER BY totalMs DESC")
     LiveData<List<UsageTotal>> observeTotalsByAppAndReason(long from, long to);
+
+    @Query("SELECT CAST(strftime('%H', s.startTime / 1000, 'unixepoch', 'localtime') AS INTEGER) AS hour, " +
+            "s.reasonId AS reasonId, r.label AS label, SUM(s.durationMs) AS totalMs, COUNT(*) AS count " +
+            "FROM usage_session s LEFT JOIN reason r ON s.reasonId = r.id " +
+            "WHERE s.startTime BETWEEN :from AND :to AND s.endTime IS NOT NULL " +
+            "GROUP BY hour, s.reasonId")
+    LiveData<List<HourlyTotal>> observeHourlyByReason(long from, long to);
 }
