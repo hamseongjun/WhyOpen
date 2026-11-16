@@ -180,6 +180,9 @@ public class UsageRepository {
         return dao.observeTotalsByAppAndReason(from, to);
     }
 
+    public LiveData<List<HourlyTotal>> observeHourlyByReason(long from, long to) {
+        return dao.observeHourlyByReason(from, to);
+    }
     // =====================================================================
     // 4) 개발용: 가짜 데이터 넣기 (대시보드 테스트용, 출시 전 삭제)
     // =====================================================================

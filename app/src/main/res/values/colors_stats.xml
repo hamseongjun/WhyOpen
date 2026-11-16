@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 통계 화면 전용 색 (다른 화면 colors.xml과 이름이 겹치지 않게 stats_ 접두사) -->
+<resources>
+    <color name="stats_bg">#F5F7FB</color>
+    <color name="stats_card">#FFFFFF</color>
+    <color name="stats_line">#E3E8F0</color>
+    <color name="stats_ink">#1F2A44</color>
+    <color name="stats_muted">#6B7488</color>
+    <color name="stats_accent">#FF6B4A</color>
+</resources>
