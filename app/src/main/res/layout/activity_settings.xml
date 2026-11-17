@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 설정 화면. 통계 화면과 같은 색(stats_*)을 써서 앱 전체가 한 모습으로 보이게 한다 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settingsRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/stats_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_title"
+            android:textColor="@color/stats_ink"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <!-- 기록 대상 -->
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="@string/settings_section_target" />
+
+        <LinearLayout style="@style/SettingsCard">
+
+            <include
+                android:id="@+id/rowTrackedApps"
+                layout="@layout/item_setting_row" />
+        </LinearLayout>
+
+        <!-- 팝업 동작 -->
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="@string/settings_section_popup" />
+
+        <LinearLayout style="@style/SettingsCard">
+
+            <include
+                android:id="@+id/rowReopen"
+                layout="@layout/item_setting_row" />
+
+            <View style="@style/SettingsDivider" />
+
+            <include
+                android:id="@+id/rowPause"
+                layout="@layout/item_setting_row" />
+        </LinearLayout>
+
+        <!-- 알림 -->
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="@string/settings_section_notification" />
+
+        <LinearLayout style="@style/SettingsCard">
+
+            <LinearLayout
+                android:id="@+id/rowShowCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_show_count"
+                    android:textColor="@color/stats_ink"
+                    android:textSize="15sp" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchShowCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:clickable="false"
+                    android:focusable="false" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 기타 -->
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="@string/settings_section_etc" />
+
+        <LinearLayout style="@style/SettingsCard">
+
+            <include
+                android:id="@+id/rowPermissions"
+                layout="@layout/item_setting_row" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

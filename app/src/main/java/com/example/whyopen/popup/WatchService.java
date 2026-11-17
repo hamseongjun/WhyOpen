@@ -151,6 +151,7 @@ public class WatchService extends Service implements ReasonPopup.Listener {
     public void onCreate() {
         super.onCreate();
         repo = UsageRepository.getInstance(this);
+        repo.setReopenWindowMs(AppPrefs.getReopenSeconds(this) * 1000L);   // 설정에서 정한 '같은 실행' 시간
         usageStats = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
         notifications = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         popup = new ReasonPopup(this, repo, this);

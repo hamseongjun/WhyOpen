@@ -19,8 +19,15 @@ import java.util.concurrent.Executors;
  */
 public class UsageRepository {
 
-    /** 같은 앱을 이 시간 안에 다시 열면 같은 세션으로 이어 붙이고 팝업을 띄우지 않음 */
+    /** 같은 앱을 이 시간 안에 다시 열면 같은 세션으로 이어 붙이고 팝업을 띄우지 않음 (기본값) */
     public static final long REOPEN_WINDOW_MS = 30_000L;
+
+    /** 실제로 쓰는 값. 설정 화면에서 바꾸면 setReopenWindowMs()로 들어온다 (0이면 매번 새 실행) */
+    private volatile long reopenWindowMs = REOPEN_WINDOW_MS;
+
+    public void setReopenWindowMs(long millis) {
+        reopenWindowMs = Math.max(0L, millis);
+    }
 
     /** onAppOpened 결과: 팝업이 필요 없을 때 */
     public static final long NO_POPUP = -1L;
@@ -69,7 +76,7 @@ public class UsageRepository {
                     post(cb, NO_POPUP);
                     return;
                 }
-                if (now - last.endTime < REOPEN_WINDOW_MS) {   // 30초 규칙
+                if (now - last.endTime < reopenWindowMs) {   // 30초 규칙 (시간은 설정에서 변경 가능)
                     dao.reopenSession(last.id);
                     // 이유를 아직 남기지 않은 세션이면 다시 묻도록 그 세션 id를 돌려준다
                     // (건너뛰기를 눌렀거나 직접 쓴 세션은 이미 답한 것이라 다시 묻지 않음)

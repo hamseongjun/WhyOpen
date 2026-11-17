@@ -31,11 +31,15 @@ import com.example.whyopen.popup.WatchService;
  */
 public class OnboardingActivity extends AppCompatActivity {
 
+    /** 설정 화면에서 열었을 때 true → 권한 상태만 보여 주고 '완료'를 누르면 닫힌다 */
+    public static final String EXTRA_PERMISSIONS_ONLY = "permissions_only";
+
     private static final String STATE_STEP = "step";
     private static final int STEP_PERMISSIONS = 1;
     private static final int STEP_REASONS = 3;
 
     private int step = STEP_PERMISSIONS;
+    private boolean permissionsOnly;
 
     private View panelPermissions;
     private View panelReasons;
@@ -84,7 +88,13 @@ public class OnboardingActivity extends AppCompatActivity {
         setupRow(rowBattery, R.string.perm_battery_title, R.string.perm_battery_desc,
                 v -> PermissionHelper.openBatterySettings(this));
 
-        btnNext.setOnClickListener(v -> openAppPicker());
+        permissionsOnly = getIntent().getBooleanExtra(EXTRA_PERMISSIONS_ONLY, false);
+        if (permissionsOnly) {
+            btnNext.setText(R.string.tracked_done);
+            btnNext.setOnClickListener(v -> finish());
+        } else {
+            btnNext.setOnClickListener(v -> openAppPicker());
+        }
 
         findViewById(R.id.btnStart).setOnClickListener(v -> finishOnboarding());
         findViewById(R.id.btnBackToApps).setOnClickListener(v -> openAppPicker());
@@ -122,7 +132,7 @@ public class OnboardingActivity extends AppCompatActivity {
         bindStatus(rowNotification, PermissionHelper.hasNotification(this));
         bindStatus(rowBattery, PermissionHelper.isBatteryUnrestricted(this));
         // 필수 두 개(사용 정보 접근, 다른 앱 위에 표시)가 있어야 다음으로 갈 수 있다
-        btnNext.setEnabled(usage && overlay);
+        btnNext.setEnabled(permissionsOnly || (usage && overlay));
     }
 
     private void bindStatus(View row, boolean granted) {
