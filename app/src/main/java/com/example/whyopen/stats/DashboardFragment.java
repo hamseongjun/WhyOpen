@@ -9,13 +9,14 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
 
 import com.example.whyopen.R;
 import com.example.whyopen.data.UsageRepository;
 import com.example.whyopen.data.UsageTotal;
-import com.example.whyopen.setup.SettingsActivity;
 
 import java.util.Collections;
 import java.util.List;
@@ -25,8 +26,10 @@ import java.util.List;
  * - 요약: 총 사용 시간, 실행 횟수, 이유 입력률
  * - 이유별 사용 시간: 전체 비율 막대 + 이유 목록
  * - 앱별 사용 시간: 막대 길이 = 사용 시간, 색 구간 = 그 앱의 이유 비율
+ *
+ * 하단 탭의 '통계' 화면으로 쓰기 위해 Activity에서 Fragment로 옮겼다. (내용은 그대로)
  */
-public class DashboardActivity extends AppCompatActivity {
+public class DashboardFragment extends Fragment {
 
     private UsageRepository repo;
     private AppLabels appLabels;
@@ -43,50 +46,51 @@ public class DashboardActivity extends AppCompatActivity {
     private StackedBarView overallBar;
     private LinearLayout reasonContainer, appContainer;
 
+    public DashboardFragment() {
+        super(R.layout.activity_dashboard);
+    }
+
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_dashboard);
-        StatsViews.applySystemBarPadding(findViewById(R.id.dashboardRoot));
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
-        rangeText = findViewById(R.id.rangeText);
-        periodToday = findViewById(R.id.periodToday);
-        periodWeek = findViewById(R.id.periodWeek);
-        emptyText = findViewById(R.id.emptyText);
-        content = findViewById(R.id.content);
-        summaryTime = findViewById(R.id.summaryTime);
-        summaryCount = findViewById(R.id.summaryCount);
-        summaryRate = findViewById(R.id.summaryRate);
-        overallBar = findViewById(R.id.overallBar);
-        reasonContainer = findViewById(R.id.reasonContainer);
-        appContainer = findViewById(R.id.appContainer);
+        rangeText = view.findViewById(R.id.rangeText);
+        periodToday = view.findViewById(R.id.periodToday);
+        periodWeek = view.findViewById(R.id.periodWeek);
+        emptyText = view.findViewById(R.id.emptyText);
+        content = view.findViewById(R.id.content);
+        summaryTime = view.findViewById(R.id.summaryTime);
+        summaryCount = view.findViewById(R.id.summaryCount);
+        summaryRate = view.findViewById(R.id.summaryRate);
+        overallBar = view.findViewById(R.id.overallBar);
+        reasonContainer = view.findViewById(R.id.reasonContainer);
+        appContainer = view.findViewById(R.id.appContainer);
 
-        repo = UsageRepository.getInstance(this);
-        appLabels = new AppLabels(this);
+        repo = UsageRepository.getInstance(requireContext());
+        appLabels = new AppLabels(requireContext());
 
         // 기간과 상관없는 데이터: 이유 목록(색 배정), 추적 앱(이름)
-        repo.observeReasons().observe(this, reasons -> {
+        repo.observeReasons().observe(getViewLifecycleOwner(), reasons -> {
             colors = new ReasonColors(reasons);
             render();
         });
-        repo.observeTrackedApps().observe(this, apps -> {
+        repo.observeTrackedApps().observe(getViewLifecycleOwner(), apps -> {
             appLabels.setTrackedApps(apps);
             render();
         });
 
         periodToday.setOnClickListener(v -> loadPeriod(false));
         periodWeek.setOnClickListener(v -> loadPeriod(true));
-        findViewById(R.id.openReport).setOnClickListener(v ->
-                startActivity(new Intent(this, ReportActivity.class)));
-        findViewById(R.id.openSettings).setOnClickListener(v ->
-                startActivity(new Intent(this, SettingsActivity.class)));
+        view.findViewById(R.id.openReport).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), ReportActivity.class)));
 
+        currentSource = null;   // 화면을 다시 만들면 새로 연결한다
         if (savedInstanceState != null) showingWeek = savedInstanceState.getBoolean("week", false);
         loadPeriod(showingWeek);
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle outState) {
+    public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean("week", showingWeek);   // 화면 회전 후에도 선택 기간 유지
     }
@@ -100,10 +104,10 @@ public class DashboardActivity extends AppCompatActivity {
         long to = TimeRanges.endOfToday();
         rangeText.setText(TimeRanges.label(from, to));
 
-        if (currentSource != null) currentSource.removeObservers(this);
+        if (currentSource != null) currentSource.removeObservers(getViewLifecycleOwner());
         rows = null;
         currentSource = repo.observeTotalsByAppAndReason(from, to);
-        currentSource.observe(this, result -> {
+        currentSource.observe(getViewLifecycleOwner(), result -> {
             rows = result;
             render();
         });
