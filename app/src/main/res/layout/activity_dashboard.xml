@@ -12,13 +12,37 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/stats_dashboard_title"
-            android:textColor="@color/stats_ink"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/stats_dashboard_title"
+                android:textColor="@color/stats_ink"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <!-- 설정 화면으로 가는 입구 (설정·팝업 담당) -->
+            <TextView
+                android:id="@+id/openSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/settings_title"
+                android:textColor="@color/stats_accent"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/rangeText"

@@ -56,6 +56,20 @@
     <string name="notification_paused_text">%1$s에 다시 기록을 시작해요</string>
     <string name="notification_resume">지금 다시 시작</string>
 
-    <!-- 임시: 홈 화면이 만들어지기 전까지 쓰는 버튼 -->
-    <string name="temp_open_tracked_apps">추적 앱 설정 (임시)</string>
+    <!-- 설정 -->
+    <string name="settings_title">설정</string>
+    <string name="settings_section_target">기록 대상</string>
+    <string name="settings_tracked_apps">추적 앱</string>
+    <string name="settings_tracked_apps_value">%1$d개</string>
+    <string name="settings_section_popup">팝업 동작</string>
+    <string name="settings_reopen">같은 실행으로 볼 시간</string>
+    <string name="settings_reopen_desc">앱을 나갔다가 이 시간 안에 돌아오면 다시 묻지 않아요</string>
+    <string name="settings_pause">일시정지 시간</string>
+    <string name="settings_pause_desc">팝업에서 일시정지를 누르면 이 시간 동안 기록과 팝업을 멈춰요</string>
+    <string name="settings_section_notification">알림</string>
+    <string name="settings_show_count">상주 알림에 오늘 기록 수 표시</string>
+    <string name="settings_section_etc">기타</string>
+    <string name="settings_permissions">권한 상태</string>
+    <string name="settings_permissions_value">%1$d개 중 %2$d개 허용</string>
+    <string name="settings_cancel">취소</string>
 </resources>

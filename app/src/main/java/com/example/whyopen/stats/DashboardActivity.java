@@ -15,6 +15,7 @@ import androidx.lifecycle.LiveData;
 import com.example.whyopen.R;
 import com.example.whyopen.data.UsageRepository;
 import com.example.whyopen.data.UsageTotal;
+import com.example.whyopen.setup.SettingsActivity;
 
 import java.util.Collections;
 import java.util.List;
@@ -77,6 +78,8 @@ public class DashboardActivity extends AppCompatActivity {
         periodWeek.setOnClickListener(v -> loadPeriod(true));
         findViewById(R.id.openReport).setOnClickListener(v ->
                 startActivity(new Intent(this, ReportActivity.class)));
+        findViewById(R.id.openSettings).setOnClickListener(v ->
+                startActivity(new Intent(this, SettingsActivity.class)));
 
         if (savedInstanceState != null) showingWeek = savedInstanceState.getBoolean("week", false);
         loadPeriod(showingWeek);

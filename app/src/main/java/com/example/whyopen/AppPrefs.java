@@ -15,6 +15,8 @@ public final class AppPrefs {
     // ---------- 기본값 ----------
     /** 일시정지 시간(분) 기본값 */
     public static final int DEFAULT_PAUSE_MINUTES = 30;
+    /** 같은 실행으로 이어 볼 시간(초) 기본값 */
+    public static final int DEFAULT_REOPEN_SECONDS = 30;
     /** 팝업에 보여 줄 이유 선택지 최대 개수 */
     public static final int MAX_REASONS = 6;
     /** 직접 쓰기 최대 글자 수 */
@@ -23,6 +25,7 @@ public final class AppPrefs {
     private static final String KEY_ONBOARDING_DONE = "onboarding_done";
     private static final String KEY_PAUSE_MINUTES = "pause_minutes";
     private static final String KEY_PAUSE_UNTIL = "pause_until";
+    private static final String KEY_REOPEN_SECONDS = "reopen_seconds";
     private static final String KEY_SHOW_COUNT = "notification_show_count";
     private static final String KEY_LAST_ALIVE = "service_last_alive";
     private static final String KEY_ASKED_NOTIFICATION = "asked_notification_permission";
@@ -63,6 +66,16 @@ public final class AppPrefs {
 
     public static boolean isPaused(Context context, long now) {
         return now < getPauseUntil(context);
+    }
+
+    // ---------- 같은 실행으로 이어 보기 ----------
+    /** 앱을 나갔다가 이 시간(초) 안에 돌아오면 같은 실행으로 본다. 설정 화면에서 바꿀 값 (0~180) */
+    public static int getReopenSeconds(Context context) {
+        return sp(context).getInt(KEY_REOPEN_SECONDS, DEFAULT_REOPEN_SECONDS);
+    }
+
+    public static void setReopenSeconds(Context context, int seconds) {
+        sp(context).edit().putInt(KEY_REOPEN_SECONDS, seconds).apply();
     }
 
     // ---------- 상주 알림 ----------

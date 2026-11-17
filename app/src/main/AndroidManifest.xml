@@ -34,10 +34,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.WhyOpen">
+        <!-- 화면 없이 알맞은 화면으로 보내 주는 길잡이라서 '보이지 않는' 테마를 쓴다 -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -51,6 +52,17 @@
             android:exported="false" />
         <activity
             android:name=".setup.TrackedAppsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".setup.SettingsActivity"
+            android:exported="false" />
+
+        <!-- 통계 담당 -->
+        <activity
+            android:name=".stats.DashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".stats.ReportActivity"
             android:exported="false" />
 
         <service
