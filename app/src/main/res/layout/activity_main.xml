@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱의 틀: 위쪽은 탭마다 바뀌는 화면, 아래쪽은 하단 탭(홈 · 통계 · 설정) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/mainRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/app_bg"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/tabContent"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/app_line" />
+
+    <LinearLayout
+        android:id="@+id/tabBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/app_card"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/tabHome"
+            style="@style/TabItem">
+
+            <View style="@style/TabIndicator" />
+
+            <ImageView
+                style="@style/TabIcon"
+                android:src="@drawable/ic_tab_home"
+                app:tint="@color/tab_item" />
+
+            <TextView
+                style="@style/TabLabel"
+                android:text="@string/tab_home" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tabStats"
+            style="@style/TabItem">
+
+            <View style="@style/TabIndicator" />
+
+            <ImageView
+                style="@style/TabIcon"
+                android:src="@drawable/ic_tab_stats"
+                app:tint="@color/tab_item" />
+
+            <TextView
+                style="@style/TabLabel"
+                android:text="@string/tab_stats" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tabSettings"
+            style="@style/TabItem">
+
+            <View style="@style/TabIndicator" />
+
+            <ImageView
+                style="@style/TabIcon"
+                android:src="@drawable/ic_tab_settings"
+                app:tint="@color/tab_item" />
+
+            <TextView
+                style="@style/TabLabel"
+                android:text="@string/tab_settings" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

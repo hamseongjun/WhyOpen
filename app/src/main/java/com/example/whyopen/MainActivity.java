@@ -1,20 +1,38 @@
 package com.example.whyopen;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.fragment.app.Fragment;
+
+import com.example.whyopen.home.HomeFragment;
 import com.example.whyopen.popup.WatchService;
 import com.example.whyopen.setup.OnboardingActivity;
 import com.example.whyopen.setup.PermissionHelper;
-import com.example.whyopen.stats.DashboardActivity;
+import com.example.whyopen.setup.SettingsFragment;
+import com.example.whyopen.stats.DashboardFragment;
 
 /**
- * 앱 아이콘을 누르면 가장 먼저 실행되는 길잡이. 자기 화면은 없고, 상태를 보고 알맞은 화면으로 보낸다.
- *  - 첫 실행이거나 필수 권한이 꺼져 있으면 → 온보딩
- *  - 그 외 → 실행 감지 서비스를 켜고 대시보드(첫 화면)
+ * 앱의 틀. 아래쪽 탭(홈 · 통계 · 설정)을 누르면 위쪽 화면만 바뀐다.
+ * 첫 실행이거나 필수 권한이 꺼져 있으면 온보딩으로 보낸다.
  */
-public class MainActivity extends Activity {
+public class MainActivity extends AppCompatActivity {
+
+    private static final String STATE_TAB = "tab";
+    private static final int TAB_HOME = 0;
+    private static final int TAB_STATS = 1;
+    private static final int TAB_SETTINGS = 2;
+
+    private int currentTab = TAB_HOME;
+    private View[] tabViews;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -22,12 +40,69 @@ public class MainActivity extends Activity {
 
         if (!AppPrefs.isOnboardingDone(this) || !PermissionHelper.hasRequired(this)) {
             startActivity(new Intent(this, OnboardingActivity.class));
-        } else {
-            WatchService.start(this);   // 이미 켜져 있으면 아무 일도 없다
-            // 대시보드가 이미 떠 있으면 새로 만들지 않고 그 화면으로 돌아간다
-            startActivity(new Intent(this, DashboardActivity.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            finish();
+            return;
         }
-        finish();
+        WatchService.start(this);   // 이미 켜져 있으면 아무 일도 없다
+
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_main);
+
+        // 바탕이 밝으므로 상단바·내비게이션 바의 아이콘을 어둡게
+        WindowInsetsControllerCompat bars =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        bars.setAppearanceLightStatusBars(true);
+        bars.setAppearanceLightNavigationBars(true);
+
+        // 상태바만큼 위 화면을 내리고, 내비게이션 바만큼 하단 탭을 올린다
+        final View content = findViewById(R.id.tabContent);
+        final View tabBar = findViewById(R.id.tabBar);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainRoot), (v, insets) -> {
+            Insets system = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            content.setPadding(system.left, system.top, system.right, 0);
+            tabBar.setPadding(system.left, 0, system.right, system.bottom);
+            return insets;
+        });
+
+        tabViews = new View[]{
+                findViewById(R.id.tabHome), findViewById(R.id.tabStats), findViewById(R.id.tabSettings)};
+        for (int i = 0; i < tabViews.length; i++) {
+            final int tab = i;
+            tabViews[i].setOnClickListener(v -> selectTab(tab));
+        }
+
+        if (savedInstanceState == null) {
+            showTab(TAB_HOME);
+        } else {
+            // 화면 회전 등으로 다시 만들어진 경우: 화면은 시스템이 되살리므로 탭 표시만 맞춘다
+            currentTab = savedInstanceState.getInt(STATE_TAB, TAB_HOME);
+            markSelected();
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_TAB, currentTab);
+    }
+
+    private void selectTab(int tab) {
+        if (tab != currentTab) showTab(tab);
+    }
+
+    private void showTab(int tab) {
+        currentTab = tab;
+        Fragment fragment;
+        if (tab == TAB_STATS) fragment = new DashboardFragment();
+        else if (tab == TAB_SETTINGS) fragment = new SettingsFragment();
+        else fragment = new HomeFragment();
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.tabContent, fragment)
+                .commit();
+        markSelected();
+    }
+
+    private void markSelected() {
+        for (int i = 0; i < tabViews.length; i++) tabViews[i].setSelected(i == currentTab);
     }
 }

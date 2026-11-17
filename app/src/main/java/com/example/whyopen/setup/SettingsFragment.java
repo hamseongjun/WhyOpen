@@ -5,11 +5,9 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
 
 import com.example.whyopen.AppPrefs;
 import com.example.whyopen.R;
@@ -19,14 +17,14 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 /**
- * 설정 화면.
+ * 설정 탭.
  *  - 기록 대상: 추적 앱 화면으로 가는 입구
  *  - 팝업 동작: 같은 실행으로 볼 시간, 일시정지 시간
  *  - 알림: 상주 알림에 오늘 기록 수를 보일지
  *  - 기타: 권한 상태 다시 확인
  * 값은 모두 AppPrefs에 저장하고, 팝업·감지 서비스는 거기서 읽는다.
  */
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsFragment extends Fragment {
 
     // 고를 수 있는 값과 화면에 보일 이름 (같은 순서)
     private static final int[] REOPEN_SECONDS = {0, 10, 30, 60, 180};
@@ -37,28 +35,25 @@ public class SettingsActivity extends AppCompatActivity {
     private View rowTrackedApps, rowReopen, rowPause, rowPermissions;
     private MaterialSwitch switchShowCount;
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_settings);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.settingsRoot), (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+    public SettingsFragment() {
+        super(R.layout.fragment_settings);
+    }
 
-        rowTrackedApps = findViewById(R.id.rowTrackedApps);
-        rowReopen = findViewById(R.id.rowReopen);
-        rowPause = findViewById(R.id.rowPause);
-        rowPermissions = findViewById(R.id.rowPermissions);
-        switchShowCount = findViewById(R.id.switchShowCount);
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        rowTrackedApps = view.findViewById(R.id.rowTrackedApps);
+        rowReopen = view.findViewById(R.id.rowReopen);
+        rowPause = view.findViewById(R.id.rowPause);
+        rowPermissions = view.findViewById(R.id.rowPermissions);
+        switchShowCount = view.findViewById(R.id.switchShowCount);
 
         // ---- 추적 앱 ----
         bindRow(rowTrackedApps, R.string.settings_tracked_apps, 0);
         rowTrackedApps.setOnClickListener(v ->
-                startActivity(new Intent(this, TrackedAppsActivity.class)));
-        UsageRepository.getInstance(this).observeTrackedApps().observe(this, apps ->
+                startActivity(new Intent(requireContext(), TrackedAppsActivity.class)));
+        UsageRepository.getInstance(requireContext()).observeTrackedApps().observe(getViewLifecycleOwner(), apps ->
                 setValue(rowTrackedApps, getString(R.string.settings_tracked_apps_value, apps.size())));
 
         // ---- 같은 실행으로 볼 시간 ----
@@ -70,51 +65,51 @@ public class SettingsActivity extends AppCompatActivity {
         rowPause.setOnClickListener(v -> pickPause());
 
         // ---- 상주 알림에 기록 수 표시 ----
-        switchShowCount.setChecked(AppPrefs.isShowCountInNotification(this));
-        findViewById(R.id.rowShowCount).setOnClickListener(v -> {
+        switchShowCount.setChecked(AppPrefs.isShowCountInNotification(requireContext()));
+        view.findViewById(R.id.rowShowCount).setOnClickListener(v -> {
             boolean show = !switchShowCount.isChecked();
             switchShowCount.setChecked(show);
-            AppPrefs.setShowCountInNotification(this, show);
-            WatchService.start(this);   // 서비스가 알림 문구를 다시 그리게 한다
+            AppPrefs.setShowCountInNotification(requireContext(), show);
+            WatchService.start(requireContext());   // 서비스가 알림 문구를 다시 그리게 한다
         });
 
         // ---- 권한 상태 ----
         bindRow(rowPermissions, R.string.settings_permissions, 0);
         rowPermissions.setOnClickListener(v ->
-                startActivity(new Intent(this, OnboardingActivity.class)
+                startActivity(new Intent(requireContext(), OnboardingActivity.class)
                         .putExtra(OnboardingActivity.EXTRA_PERMISSIONS_ONLY, true)));
 
         showValues();
     }
 
     @Override
-    protected void onResume() {
+    public void onResume() {
         super.onResume();
         showValues();   // 권한 화면에서 돌아왔을 때 허용 개수를 다시 센다
     }
 
     /** 저장된 값을 각 줄 오른쪽에 보여 준다 */
     private void showValues() {
-        setValue(rowReopen, labelOf(REOPEN_SECONDS, REOPEN_LABELS, AppPrefs.getReopenSeconds(this), "초"));
-        setValue(rowPause, labelOf(PAUSE_MINUTES, PAUSE_LABELS, AppPrefs.getPauseMinutes(this), "분"));
+        setValue(rowReopen, labelOf(REOPEN_SECONDS, REOPEN_LABELS, AppPrefs.getReopenSeconds(requireContext()), "초"));
+        setValue(rowPause, labelOf(PAUSE_MINUTES, PAUSE_LABELS, AppPrefs.getPauseMinutes(requireContext()), "분"));
 
         int granted = 0;
-        if (PermissionHelper.hasUsageAccess(this)) granted++;
-        if (PermissionHelper.canDrawOverlay(this)) granted++;
-        if (PermissionHelper.hasNotification(this)) granted++;
-        if (PermissionHelper.isBatteryUnrestricted(this)) granted++;
+        if (PermissionHelper.hasUsageAccess(requireContext())) granted++;
+        if (PermissionHelper.canDrawOverlay(requireContext())) granted++;
+        if (PermissionHelper.hasNotification(requireContext())) granted++;
+        if (PermissionHelper.isBatteryUnrestricted(requireContext())) granted++;
         setValue(rowPermissions, getString(R.string.settings_permissions_value, 4, granted));
     }
 
     private void pickReopen() {
-        int current = indexOf(REOPEN_SECONDS, AppPrefs.getReopenSeconds(this));
-        new MaterialAlertDialogBuilder(this)
+        int current = indexOf(REOPEN_SECONDS, AppPrefs.getReopenSeconds(requireContext()));
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.settings_reopen)
                 .setSingleChoiceItems(REOPEN_LABELS, current, (dialog, which) -> {
                     int seconds = REOPEN_SECONDS[which];
-                    AppPrefs.setReopenSeconds(this, seconds);
+                    AppPrefs.setReopenSeconds(requireContext(), seconds);
                     // 실제 판단은 DB 창구(UsageRepository)가 하므로 그쪽에도 바로 알려 준다
-                    UsageRepository.getInstance(this).setReopenWindowMs(seconds * 1000L);
+                    UsageRepository.getInstance(requireContext()).setReopenWindowMs(seconds * 1000L);
                     showValues();
                     dialog.dismiss();
                 })
@@ -123,11 +118,11 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void pickPause() {
-        int current = indexOf(PAUSE_MINUTES, AppPrefs.getPauseMinutes(this));
-        new MaterialAlertDialogBuilder(this)
+        int current = indexOf(PAUSE_MINUTES, AppPrefs.getPauseMinutes(requireContext()));
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.settings_pause)
                 .setSingleChoiceItems(PAUSE_LABELS, current, (dialog, which) -> {
-                    AppPrefs.setPauseMinutes(this, PAUSE_MINUTES[which]);
+                    AppPrefs.setPauseMinutes(requireContext(), PAUSE_MINUTES[which]);
                     showValues();
                     dialog.dismiss();
                 })

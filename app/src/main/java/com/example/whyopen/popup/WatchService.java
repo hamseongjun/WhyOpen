@@ -402,7 +402,8 @@ public class WatchService extends Service implements ReasonPopup.Listener {
         boolean paused = AppPrefs.isPaused(this, now);
 
         PendingIntent openApp = PendingIntent.getActivity(this, 0,
-                new Intent(this, MainActivity.class),
+                new Intent(this, MainActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
