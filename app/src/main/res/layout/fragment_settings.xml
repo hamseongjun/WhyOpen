@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 설정 화면. 통계 화면과 같은 색(stats_*)을 써서 앱 전체가 한 모습으로 보이게 한다 -->
+<!-- 설정: 기록 켜기 · 기록 대상 · 팝업 동작 · 알림 · 기타 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/settingsRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/stats_bg"
     android:fillViewport="true">
 
     <LinearLayout
@@ -14,19 +12,66 @@
         android:padding="20dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            style="@style/ScreenTitle"
+            android:text="@string/settings_title" />
+
+        <!-- 기록 켜기 -->
+        <LinearLayout
+            android:id="@+id/rowRecording"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/settings_title"
-            android:textColor="@color/stats_ink"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_recording"
+                    android:textColor="@color/app_ink"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/settings_recording_desc"
+                    android:textColor="@color/app_muted"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchRecording"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:clickable="false"
+                android:focusable="false" />
+        </LinearLayout>
 
         <!-- 기록 대상 -->
         <TextView
-            style="@style/SettingsSectionTitle"
+            style="@style/SectionTitle"
+            android:layout_marginTop="24dp"
             android:text="@string/settings_section_target" />
 
-        <LinearLayout style="@style/SettingsCard">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
 
             <include
                 android:id="@+id/rowTrackedApps"
@@ -35,16 +80,27 @@
 
         <!-- 팝업 동작 -->
         <TextView
-            style="@style/SettingsSectionTitle"
+            style="@style/SectionTitle"
+            android:layout_marginTop="24dp"
             android:text="@string/settings_section_popup" />
 
-        <LinearLayout style="@style/SettingsCard">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
 
             <include
                 android:id="@+id/rowReopen"
                 layout="@layout/item_setting_row" />
 
-            <View style="@style/SettingsDivider" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@color/app_line" />
 
             <include
                 android:id="@+id/rowPause"
@@ -53,10 +109,16 @@
 
         <!-- 알림 -->
         <TextView
-            style="@style/SettingsSectionTitle"
+            style="@style/SectionTitle"
+            android:layout_marginTop="24dp"
             android:text="@string/settings_section_notification" />
 
-        <LinearLayout style="@style/SettingsCard">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
 
             <LinearLayout
                 android:id="@+id/rowShowCount"
@@ -66,7 +128,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
-                android:minHeight="56dp"
+                android:minHeight="60dp"
                 android:orientation="horizontal"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp">
@@ -76,7 +138,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/settings_show_count"
-                    android:textColor="@color/stats_ink"
+                    android:textColor="@color/app_ink"
                     android:textSize="15sp" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
@@ -91,10 +153,16 @@
 
         <!-- 기타 -->
         <TextView
-            style="@style/SettingsSectionTitle"
+            style="@style/SectionTitle"
+            android:layout_marginTop="24dp"
             android:text="@string/settings_section_etc" />
 
-        <LinearLayout style="@style/SettingsCard">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
 
             <include
                 android:id="@+id/rowPermissions"

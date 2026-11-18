@@ -71,8 +71,9 @@ public class WatchService extends Service implements ReasonPopup.Listener {
     // UsageEvents의 이벤트 종류 (이름이 API 버전에 따라 달라서 숫자로 둔다)
     private static final int EVENT_ACTIVITY_RESUMED = 1;   // 어떤 앱 화면이 맨 앞으로 나옴
 
-    /** 서비스를 켠다. 온보딩이 안 끝났거나 필수 권한이 없으면 아무것도 하지 않는다 */
+    /** 서비스를 켠다. 기록을 꺼 뒀거나, 온보딩이 안 끝났거나, 필수 권한이 없으면 아무것도 하지 않는다 */
     public static void start(Context context) {
+        if (!AppPrefs.isRecordingEnabled(context)) return;
         if (!AppPrefs.isOnboardingDone(context) || !PermissionHelper.hasRequired(context)) return;
         try {
             ContextCompat.startForegroundService(context, new Intent(context, WatchService.class));
@@ -80,6 +81,11 @@ public class WatchService extends Service implements ReasonPopup.Listener {
             // 시스템이 백그라운드에서의 시작을 막은 경우: 다음에 앱을 열 때 다시 시도된다
             Log.w(TAG, "서비스를 시작하지 못함", e);
         }
+    }
+
+    /** 서비스를 끈다 (설정의 '기록 켜기'를 껐을 때). 쓰던 기록은 그 시각으로 마무리된다 */
+    public static void stop(Context context) {
+        context.stopService(new Intent(context, WatchService.class));
     }
 
     private UsageRepository repo;

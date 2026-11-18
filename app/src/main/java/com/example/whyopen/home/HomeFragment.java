@@ -25,6 +25,7 @@ import com.example.whyopen.data.Reason;
 import com.example.whyopen.data.TrackedApp;
 import com.example.whyopen.data.UsageRepository;
 import com.example.whyopen.data.UsageSession;
+import com.example.whyopen.popup.WatchService;
 import com.example.whyopen.stats.AppLabels;
 import com.example.whyopen.stats.ReasonColors;
 import com.example.whyopen.stats.StackedBarView;
@@ -61,7 +62,7 @@ public class HomeFragment extends Fragment {
     private long todayStart;
 
     private TextView homeDate, statusText, heroLabel, heroHeadline, heroSub, totalTime, totalCount, fillTitle;
-    private View statusDot, heroDetail, fillCard, recentTitle;
+    private View statusDot, heroDetail, fillCard, recentTitle, offCard;
     private StackedBarView reasonBar;
     private LinearLayout legendRows, recentList;
 
@@ -87,6 +88,14 @@ public class HomeFragment extends Fragment {
         fillTitle = view.findViewById(R.id.fillTitle);
         recentTitle = view.findViewById(R.id.recentTitle);
         recentList = view.findViewById(R.id.recentList);
+        offCard = view.findViewById(R.id.offCard);
+
+        // 기록이 꺼져 있을 때의 '켜기' 버튼
+        view.findViewById(R.id.offButton).setOnClickListener(v -> {
+            AppPrefs.setRecordingEnabled(requireContext(), true);
+            WatchService.start(requireContext());
+            showHeader();
+        });
 
         repo = UsageRepository.getInstance(requireContext());
         appLabels = new AppLabels(requireContext());
@@ -134,9 +143,16 @@ public class HomeFragment extends Fragment {
 
     private void showHeader() {
         homeDate.setText(new SimpleDateFormat("M월 d일 EEEE", Locale.KOREAN).format(new Date()));
+        boolean on = AppPrefs.isRecordingEnabled(requireContext());
         boolean paused = AppPrefs.isPaused(requireContext(), System.currentTimeMillis());
-        statusText.setText(paused ? R.string.home_status_paused : R.string.home_status_on);
-        tintDot(statusDot, ContextCompat.getColor(requireContext(), paused ? R.color.app_warn : R.color.app_ok));
+        offCard.setVisibility(on ? View.GONE : View.VISIBLE);
+        if (!on) {
+            statusText.setText(R.string.home_status_off);
+            tintDot(statusDot, ContextCompat.getColor(requireContext(), R.color.app_switch_off));
+        } else {
+            statusText.setText(paused ? R.string.home_status_paused : R.string.home_status_on);
+            tintDot(statusDot, ContextCompat.getColor(requireContext(), paused ? R.color.app_warn : R.color.app_ok));
+        }
     }
 
     /** 데이터가 하나라도 바뀌면 화면 전체를 다시 그린다 */

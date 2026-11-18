@@ -26,7 +26,7 @@ import com.example.whyopen.popup.WatchService;
 /**
  * 첫 실행 때 보여 주는 화면.
  * 1단계: 권한 4개를 이유와 함께 요청하고 허용 여부를 보여 준다
- * 2단계: 추적할 앱 고르기 (TrackedAppsActivity를 띄움)
+ * 2단계: 추적할 앱 고르기 (AddAppsActivity를 띄움)
  * 3단계: 기본 이유 선택지를 확인하고 기록 시작
  */
 public class OnboardingActivity extends AppCompatActivity {
@@ -156,8 +156,8 @@ public class OnboardingActivity extends AppCompatActivity {
     // ---------- 2단계: 추적 앱 고르기 ----------
 
     private void openAppPicker() {
-        pickApps.launch(new Intent(this, TrackedAppsActivity.class)
-                .putExtra(TrackedAppsActivity.EXTRA_ONBOARDING, true));
+        pickApps.launch(new Intent(this, AddAppsActivity.class)
+                .putExtra(AddAppsActivity.EXTRA_ONBOARDING, true));
     }
 
     // ---------- 3단계: 기본 이유 확인 ----------
