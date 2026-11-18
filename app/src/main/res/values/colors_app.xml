@@ -13,4 +13,5 @@
     <color name="app_warn">#F5B83D</color>         <!-- 일시정지 중 -->
     <color name="app_switch_off">#8A93A6</color>   <!-- 꺼진 스위치·기록 꺼짐 -->
     <color name="app_danger">#B3261E</color>       <!-- 지우기 같은 되돌릴 수 없는 동작 -->
+    <color name="ic_launcher_background">#000424</color>   <!-- 앱 아이콘의 바탕 -->
 </resources>
