@@ -48,8 +48,6 @@ import java.util.Map;
  */
 public class HomeFragment extends Fragment {
 
-    /** 직접 입력 기록의 색 (이유 선택지 색과 겹치지 않는 청록) */
-    private static final int MEMO_COLOR = 0xFF2BB3B1;
     private static final int RECENT_COUNT = 5;
 
     private UsageRepository repo;
@@ -193,7 +191,7 @@ public class HomeFragment extends Fragment {
         // 이유 비율 막대
         List<StackedBarView.Segment> segments = new ArrayList<>();
         for (HomeModel.Bucket b : today.buckets) {
-            segments.add(new StackedBarView.Segment(b.totalMs, colorOf(b.key, colors)));
+            segments.add(new StackedBarView.Segment(b.totalMs, colors.colorOf(b.key)));
         }
         reasonBar.setSegments(segments);
 
@@ -212,7 +210,7 @@ public class HomeFragment extends Fragment {
             }
             HomeModel.Bucket b = today.buckets.get(i);
             View cell = inflater.inflate(R.layout.item_legend_cell, row, false);
-            tintDot(cell.findViewById(R.id.legendDot), colorOf(b.key, colors));
+            tintDot(cell.findViewById(R.id.legendDot), colors.colorOf(b.key));
             ((TextView) cell.findViewById(R.id.legendLabel)).setText(b.label);
             ((TextView) cell.findViewById(R.id.legendValue)).setText(TimeFormat.duration(b.totalMs));
             if (i % 2 == 1) ((LinearLayout.LayoutParams) cell.getLayoutParams()).leftMargin = dp(16);
@@ -257,7 +255,7 @@ public class HomeFragment extends Fragment {
             long key = HomeModel.keyOf(s);
             if (key == HomeModel.KEY_MEMO) {
                 reason.setText(s.memo.trim());                    // 직접 쓴 글을 그대로 보여 준다
-                tintDot(dot, MEMO_COLOR);
+                tintDot(dot, colors.colorOf(key));
             } else if (key != HomeModel.KEY_NONE) {
                 reason.setText(HomeModel.labelOf(key, labels));
                 tintDot(dot, colors.colorOf(key));
@@ -282,10 +280,6 @@ public class HomeFragment extends Fragment {
     }
 
     // ---------- 도우미 ----------
-
-    private int colorOf(long key, ReasonColors colors) {
-        return key == HomeModel.KEY_MEMO ? MEMO_COLOR : colors.colorOf(key);
-    }
 
     /** 오늘이면 "오후 4:12", 어제면 "어제 오후 4:12", 그 전이면 "11/16 오후 4:12" */
     private String timeLabel(long millis) {

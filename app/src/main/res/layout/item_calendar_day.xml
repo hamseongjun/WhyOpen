@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 캘린더의 하루: 날짜 · 사용 시간 · 가장 오래 쓴 이유의 색 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="58dp"
+    android:layout_margin="1dp"
+    android:layout_weight="1"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/dayNumber"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/app_ink"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/dayTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/app_muted"
+        android:textSize="11sp" />
+
+    <View
+        android:id="@+id/dayBar"
+        android:layout_width="18dp"
+        android:layout_height="4dp"
+        android:layout_marginTop="2dp" />
+</LinearLayout>

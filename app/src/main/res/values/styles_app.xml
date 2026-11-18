@@ -37,6 +37,33 @@
         <item name="android:duplicateParentState">true</item>
     </style>
 
+    <!-- 기간 탭의 한 칸 (일별 · 주간별 · 월별) -->
+    <style name="SegmentItem">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_segment_item</item>
+        <item name="android:textColor">@color/segment_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- 보기 전환의 한 칸 (이유별 · 앱별 · 시간대별) -->
+    <style name="ViewChip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:background">@drawable/bg_view_chip</item>
+        <item name="android:textColor">@color/view_chip_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
     <!-- 화면 제목 -->
     <style name="ScreenTitle">
         <item name="android:layout_width">wrap_content</item>

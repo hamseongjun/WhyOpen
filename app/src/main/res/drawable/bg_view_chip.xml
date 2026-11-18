@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 기간 선택 버튼 배경: 선택됨 = 남색 채움, 기본 = 흰색 + 테두리 -->
+<!-- 보기 전환(이유별 · 앱별 · 시간대별)의 한 칸: 고른 칸은 진한 색 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_selected="true">
         <shape android:shape="rectangle">
-            <solid android:color="@color/stats_ink" />
-            <corners android:radius="20dp" />
+            <solid android:color="@color/app_ink" />
+            <corners android:radius="22dp" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/stats_card" />
-            <corners android:radius="20dp" />
+            <solid android:color="@color/app_card" />
+            <corners android:radius="22dp" />
             <stroke
                 android:width="1dp"
-                android:color="@color/stats_line" />
+                android:color="@color/app_line" />
         </shape>
     </item>
 </selector>
