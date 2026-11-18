@@ -61,11 +61,11 @@ public class StatsModelTest {
     }
 
     @Test
-    public void summarize_앱별_이유_비율과_메모() {
+    public void summarize_앱별_이유_비율과_직접_쓴_글() {
         StatsModel.Summary summary = StatsModel.summarize(Arrays.asList(
                 session("insta", 1L, null, DAY, 9, 0, 30),
                 session("insta", null, "과제 자료", DAY, 10, 0, 10),
-                session("insta", null, "과제 자료", DAY, 11, 0, 5),      // 같은 메모는 한 번만
+                session("insta", null, "과제 자료", DAY, 11, 0, 5),      // 같은 글은 한 줄로 모은다
                 session("youtube", 2L, null, DAY, 12, 0, 100)), REASONS);
 
         assertEquals("youtube", summary.apps.get(0).packageName);     // 시간 많은 순
@@ -74,7 +74,27 @@ public class StatsModelTest {
         assertEquals("심심해서", insta.reasons.get(0).name);
         assertEquals(HomeModel.KEY_MEMO, insta.reasons.get(1).key);
         assertEquals(15 * MIN, insta.reasons.get(1).ms);
-        assertEquals(Collections.singletonList("과제 자료"), insta.memos);
+        assertEquals(1, insta.memos.size());
+        assertEquals("과제 자료", insta.memos.get(0).name);
+        assertEquals(15 * MIN, insta.memos.get(0).ms);
+        assertEquals(2, insta.memos.get(0).count);
+    }
+
+    @Test
+    public void summarize_직접_입력은_쓴_글별로_나눠_볼_수_있다() {
+        StatsModel.Summary summary = StatsModel.summarize(Arrays.asList(
+                session("insta", null, "과제 자료", DAY, 9, 0, 10),
+                session("chrome", null, "뉴스 확인", DAY, 10, 0, 30),
+                session("chrome", null, "과제 자료", DAY, 11, 0, 5)), REASONS);
+
+        StatsModel.ReasonStat memo = summary.reasons.get(0);
+        assertEquals(HomeModel.KEY_MEMO, memo.key);
+        assertEquals(2, memo.texts.size());
+        assertEquals("뉴스 확인", memo.texts.get(0).name);        // 시간 많은 순
+        assertEquals(30 * MIN, memo.texts.get(0).ms);
+        assertEquals("과제 자료", memo.texts.get(1).name);
+        assertEquals(15 * MIN, memo.texts.get(1).ms);
+        assertEquals(2, memo.texts.get(1).count);
     }
 
     @Test

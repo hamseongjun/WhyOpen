@@ -104,6 +104,19 @@ public class UsageRepository {
         io.execute(() -> dao.closeOpenSessions(pkg, now));
     }
 
+    /**
+     * 이번 실행을 없던 것으로 한다 (팝업에 답하지 않고 앱을 나갔을 때, 일시정지를 눌렀을 때).
+     * 방금 만들어진 세션이면 지우고, 전에 쓰던 세션을 이어 붙인 경우(30초 규칙)면
+     * 그동안의 사용 시간을 잃지 않도록 지우지 않고 지금 시각으로 닫는다.
+     *
+     * @param openedAt onAppOpened에 넘겼던 시각
+     */
+    public void discardSession(long sessionId, String pkg, long openedAt, long now) {
+        io.execute(() -> {
+            if (dao.deleteSessionStartedAt(sessionId, openedAt) == 0) dao.closeOpenSessions(pkg, now);
+        });
+    }
+
     /** 팝업에서 이유를 고르고 확인을 눌렀을 때 (memo는 없으면 null) */
     public void saveReason(long sessionId, long reasonId, String memo) {
         io.execute(() -> dao.setReason(sessionId, reasonId, memo));

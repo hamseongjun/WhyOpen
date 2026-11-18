@@ -38,9 +38,9 @@ import java.util.List;
  *  - 직접 쓰기: 맞는 선택지가 없을 때 짧은 글로 적는다 (원하면 다음부터 선택지로 추가)
  *  - 건너뛰기: 이유 없이 닫는다 (기록은 '이유 없음'으로 남는다)
  *  - 일시정지: 이번 실행은 기록하지 않고, 정해진 시간 동안 팝업과 기록을 멈춘다
- *  - 뒤로 가기: 선택지 화면에서는 아무 일도 없다 (실수로 닫히지 않게. 답하기 싫으면 건너뛰기)
+ *  - 뒤로 가기: 선택지 화면에서는 앱을 켜지 않고 홈 화면으로 나간다 (이번 실행은 기록하지 않는다)
  *               직접 쓰기 화면에서는 선택지 화면으로 돌아간다
- *  - 홈으로 나가면 서비스가 팝업을 닫고, 이유가 없는 채로 30초 안에 돌아오면 다시 띄운다
+ *  - 팝업에 답하지 않은 채 홈 버튼 등으로 앱을 나가면 서비스가 팝업을 닫고, 이번 실행은 기록하지 않는다
  *
  * 화면(Activity)이 아니라 서비스가 WindowManager로 직접 띄우는 창이라서,
  * 모든 메서드는 메인 스레드에서 불러야 한다.
@@ -52,6 +52,9 @@ public class ReasonPopup {
     public interface Listener {
         /** '일시정지'를 눌렀을 때 */
         void onPauseRequested(long sessionId);
+
+        /** 선택지 화면에서 뒤로 가기를 눌렀을 때: 앱을 켜지 않고 나가겠다는 뜻 */
+        void onLeaveRequested(long sessionId);
     }
 
     private final Context appContext;
@@ -63,6 +66,7 @@ public class ReasonPopup {
 
     private RootLayout root;       // 떠 있지 않으면 null
     private int requestToken;      // show() 뒤에 dismiss()가 불리면 늦게 도착한 결과를 버리기 위한 번호
+    private long activeSessionId = -1L;   // 아직 답을 기다리는 세션. 없으면 -1
 
     // 떠 있는 동안의 상태
     private long sessionId;
@@ -79,6 +83,11 @@ public class ReasonPopup {
         this.listener = listener;
     }
 
+    /** 팝업이 답을 기다리고 있는 세션의 id. 답했거나 떠 있지 않으면 -1 */
+    public long activeSessionId() {
+        return activeSessionId;
+    }
+
     public boolean isShowing() {
         return root != null;
     }
@@ -86,6 +95,7 @@ public class ReasonPopup {
     /** 이유 선택지를 DB에서 읽은 뒤 팝업을 띄운다 */
     public void show(long sessionId, String appLabel) {
         dismiss();
+        activeSessionId = sessionId;
         final int token = ++requestToken;
         repo.getReasons(list -> {
             if (token != requestToken) return;   // 그 사이에 앱을 나갔음
@@ -96,6 +106,7 @@ public class ReasonPopup {
     /** 저장하지 않고 닫는다 */
     public void dismiss() {
         requestToken++;
+        activeSessionId = -1L;
         if (root == null) return;
         try {
             windowManager.removeViewImmediate(root);
@@ -110,7 +121,11 @@ public class ReasonPopup {
     // =====================================================================
 
     private void attach(long sessionId, String appLabel, List<Reason> reasonList) {
-        if (!Settings.canDrawOverlays(appContext)) return;   // 권한이 꺼졌으면 띄울 수 없다
+        if (!Settings.canDrawOverlays(appContext)) {
+            // 권한이 꺼졌으면 띄울 수 없다. 묻지 못했으니 '답을 기다리는 중'도 아니다 (이 실행은 그대로 기록된다)
+            activeSessionId = -1L;
+            return;
+        }
 
         this.sessionId = sessionId;
         this.reasons = reasonList;
@@ -174,6 +189,7 @@ public class ReasonPopup {
         } catch (RuntimeException e) {
             Log.w(TAG, "팝업을 띄우지 못함", e);
             root = null;
+            activeSessionId = -1L;
         }
     }
 
@@ -285,10 +301,14 @@ public class ReasonPopup {
     }
 
     private void onBackPressed() {
-        // 직접 쓰기 화면에서만 선택지 화면으로 돌아간다.
-        // 선택지 화면에서는 뒤로 가기를 눌러도 닫지 않는다 (실수로 닫혀 이유를 못 남기는 것을 막음)
         if (panelWrite != null && panelWrite.getVisibility() == View.VISIBLE) {
+            // 직접 쓰기 화면: 선택지 화면으로 돌아간다
             showChooseMode();
+        } else {
+            // 선택지 화면: 앱을 켜지 않고 나간다 (기록은 서비스가 지운다)
+            long id = sessionId;
+            dismiss();
+            listener.onLeaveRequested(id);
         }
     }
 

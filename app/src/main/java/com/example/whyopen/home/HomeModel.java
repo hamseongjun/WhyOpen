@@ -29,6 +29,8 @@ public final class HomeModel {
     public static final long KEY_MEMO = -2L;   // 직접 입력
     public static final String LABEL_NONE = "이유 없음";
     public static final String LABEL_MEMO = "직접 입력";
+    /** 이유 이름과 패키지 이름을 한 줄로 이을 때 쓰는, 글에 나올 일이 없는 구분 글자 */
+    private static final char COMBO_SEPARATOR = '\u0001';
 
     /** 이유 하나의 합계 */
     public static class Bucket {
@@ -43,7 +45,7 @@ public final class HomeModel {
         public long totalMs;                                 // 총 사용 시간
         public int count;                                    // 실행 횟수
         public List<Bucket> buckets = new ArrayList<>();     // 이유별 합계 (시간 많은 순, '이유 없음'은 맨 뒤)
-        /** 오늘의 한 줄: 가장 오래 쓴 '이유 × 앱'. 선택지를 고른 기록이 없으면 null */
+        /** 오늘의 한 줄: 가장 오래 쓴 '이유 × 앱'. 이유는 선택지 이름이거나 직접 쓴 글. 이유를 남긴 기록이 없으면 null */
         public String topReasonLabel;
         public String topPackage;
         public long topMs;
@@ -81,7 +83,7 @@ public final class HomeModel {
 
         Today today = new Today();
         Map<Long, Bucket> buckets = new LinkedHashMap<>();
-        Map<String, Long> combos = new LinkedHashMap<>();   // "reasonId|패키지" → 사용 시간
+        Map<String, Long> combos = new LinkedHashMap<>();   // "이유 이름(또는 직접 쓴 글) + 구분 글자 + 패키지" → 사용 시간
 
         for (UsageSession s : sessions) {
             today.totalMs += s.durationMs;
@@ -98,8 +100,10 @@ public final class HomeModel {
             b.totalMs += s.durationMs;
             b.count++;
 
-            if (s.reasonId != null) {
-                String combo = s.reasonId + "|" + s.packageName;
+            if (key != KEY_NONE) {
+                // 직접 쓴 기록은 쓴 글 자체를 이유 이름으로 본다
+                String reason = key == KEY_MEMO ? s.memo.trim() : b.label;
+                String combo = reason + COMBO_SEPARATOR + s.packageName;
                 Long sum = combos.get(combo);
                 combos.put(combo, (sum == null ? 0L : sum) + s.durationMs);
             }
@@ -122,8 +126,8 @@ public final class HomeModel {
             }
         }
         if (best != null) {
-            int cut = best.indexOf('|');
-            today.topReasonLabel = labelOf(Long.parseLong(best.substring(0, cut)), labels);
+            int cut = best.lastIndexOf(COMBO_SEPARATOR);
+            today.topReasonLabel = best.substring(0, cut);
             today.topPackage = best.substring(cut + 1);
             today.topMs = bestMs;
         }

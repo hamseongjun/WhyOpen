@@ -318,8 +318,16 @@ public class StatsFragment extends Fragment {
             if (expanded) {
                 LinearLayout detail = row.findViewById(R.id.rowDetail);
                 detail.setVisibility(View.VISIBLE);
-                for (StatsModel.Part app : stat.apps) {
-                    addPart(detail, null, appLabels.label(app.name), TimeFormat.duration(app.ms));
+                if (stat.key == HomeModel.KEY_MEMO) {
+                    // 직접 입력: 어떤 글을 썼는지 글별로 보여 준다
+                    for (StatsModel.Part text : stat.texts) {
+                        addPart(detail, null, text.name, getString(R.string.stats_time_count,
+                                TimeFormat.duration(text.ms), text.count));
+                    }
+                } else {
+                    for (StatsModel.Part app : stat.apps) {
+                        addPart(detail, null, appLabels.label(app.name), TimeFormat.duration(app.ms));
+                    }
                 }
             }
             row.findViewById(R.id.rowMain).setOnClickListener(v -> {
@@ -363,15 +371,15 @@ public class StatsFragment extends Fragment {
                 for (StatsModel.Part part : stat.reasons) {
                     addPart(detail, colors.colorOf(part.key), part.name, getString(R.string.stats_part_time_percent,
                             TimeFormat.duration(part.ms), TimeFormat.percent(part.ms, stat.totalMs)));
-                }
-                if (!stat.memos.isEmpty()) {
-                    TextView title = new TextView(requireContext());
-                    title.setText(R.string.stats_memo_title);
-                    title.setTextSize(12);
-                    title.setTextColor(requireContext().getColor(R.color.app_muted));
-                    title.setPadding(0, dp(8), 0, 0);
-                    detail.addView(title);
-                    for (String memo : stat.memos) addPart(detail, null, "· " + memo, "");
+                    if (part.key == HomeModel.KEY_MEMO) {
+                        // '직접 입력' 바로 아래에, 실제로 쓴 글을 한 칸 들여서 보여 준다
+                        for (StatsModel.Part text : stat.memos) {
+                            View textRow = addPart(detail, null, text.name, TimeFormat.duration(text.ms));
+                            textRow.setPadding(dp(18), textRow.getPaddingTop(), 0, textRow.getPaddingBottom());
+                            ((TextView) textRow.findViewById(R.id.partName))
+                                    .setTextColor(requireContext().getColor(R.color.app_muted));
+                        }
+                    }
                 }
             }
             row.findViewById(R.id.rowMain).setOnClickListener(v -> {
@@ -497,7 +505,7 @@ public class StatsFragment extends Fragment {
     // ---------- 도우미 ----------
 
     /** 색 점 · 이름 · 값으로 된 작은 줄을 붙인다. color가 null이면 점 없이 */
-    private void addPart(LinearLayout parent, @Nullable Integer color, String name, String value) {
+    private View addPart(LinearLayout parent, @Nullable Integer color, String name, String value) {
         View part = getLayoutInflater().inflate(R.layout.item_stats_part, parent, false);
         if (color != null) {
             View dot = part.findViewById(R.id.partDot);
@@ -507,6 +515,7 @@ public class StatsFragment extends Fragment {
         ((TextView) part.findViewById(R.id.partName)).setText(name);
         ((TextView) part.findViewById(R.id.partValue)).setText(value);
         parent.addView(part);
+        return part;
     }
 
     /** 그림에 쓰인 색이 어떤 이유인지 알려 주는 목록 (한 줄에 두 칸) */

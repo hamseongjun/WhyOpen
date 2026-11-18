@@ -47,3 +47,5 @@ UsageRepository repo = UsageRepository.getInstance(context);
 - 이유를 지우는 대신 숨김: 숨긴 이유는 팝업에서만 빠지고 지난 통계에는 이름과 색이 그대로 남음
 - 추가된 함수: `updateReasons`, `unhideReason`, `getSessionsWithReasons`, `deleteAllSessions`
 - 직접 쓴 기록은 `reasonId == null`이고 `memo`가 있음 → 홈·통계에서 '직접 입력'으로 따로 셈 (`HomeModel.keyOf`)
+- 팝업에 답하지 않고 앱을 나가면(홈 버튼, 팝업의 뒤로 가기, 일시정지) 그 실행은 기록하지 않음 → `repo.discardSession(...)`
+  (방금 만든 세션이면 지우고, 30초 규칙으로 이어 붙인 세션이면 지우지 않고 닫음)

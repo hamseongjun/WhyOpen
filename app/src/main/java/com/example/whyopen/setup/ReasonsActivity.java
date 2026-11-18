@@ -254,9 +254,25 @@ public class ReasonsActivity extends AppCompatActivity {
 
     // ---------- 끌어서 순서 바꾸는 목록 ----------
 
+    /**
+     * 화면에 그린 한 줄. 그릴 당시의 이름과 색을 따로 적어 둔다.
+     * (이름·색을 바꾸면 Reason 객체가 먼저 바뀌므로, 적어 둔 값과 비교해야 "화면이 아직 옛 모습"인 걸 알 수 있다)
+     */
+    private static class Row {
+        final Reason reason;
+        final String label;
+        final int color;
+
+        Row(Reason reason, int color) {
+            this.reason = reason;
+            this.label = String.valueOf(reason.label);
+            this.color = color;
+        }
+    }
+
     private class ReasonAdapter extends RecyclerView.Adapter<ReasonHolder> {
 
-        final List<Reason> items = new ArrayList<>();
+        final List<Row> items = new ArrayList<>();
 
         ReasonAdapter() {
             setHasStableIds(true);   // 줄마다 고유 번호가 있어야 옮길 때 자연스럽게 움직인다
@@ -264,15 +280,18 @@ public class ReasonsActivity extends AppCompatActivity {
 
         /** 새 목록을 보여 준다. 이전 목록과 비교해 추가·삭제·이동을 움직임으로 보여 준다 */
         void show(List<Reason> next) {
-            final List<Reason> old = new ArrayList<>(items);
-            final List<Reason> now = new ArrayList<>(next);
+            final List<Row> old = new ArrayList<>(items);
+            final List<Row> now = new ArrayList<>();
+            for (Reason r : next) now.add(new Row(r, colors.colorOf(r.id)));
             DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new DiffUtil.Callback() {
                 @Override public int getOldListSize() { return old.size(); }
                 @Override public int getNewListSize() { return now.size(); }
-                @Override public boolean areItemsTheSame(int o, int n) { return old.get(o).id == now.get(n).id; }
+                @Override public boolean areItemsTheSame(int o, int n) {
+                    return old.get(o).reason.id == now.get(n).reason.id;
+                }
                 @Override public boolean areContentsTheSame(int o, int n) {
-                    Reason a = old.get(o), b = now.get(n);
-                    return a.color == b.color && String.valueOf(a.label).equals(String.valueOf(b.label));
+                    Row a = old.get(o), b = now.get(n);
+                    return a.color == b.color && a.label.equals(b.label);
                 }
             });
             items.clear();
@@ -282,7 +301,7 @@ public class ReasonsActivity extends AppCompatActivity {
 
         @Override
         public long getItemId(int position) {
-            return items.get(position).id;
+            return items.get(position).reason.id;
         }
 
         @NonNull
@@ -293,8 +312,9 @@ public class ReasonsActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(@NonNull ReasonHolder h, int position) {
-            final Reason reason = items.get(position);
-            h.colorDot.setBackground(circle(colors.colorOf(reason.id)));
+            final Row row = items.get(position);
+            final Reason reason = row.reason;
+            h.colorDot.setBackground(circle(row.color));
             h.color.setContentDescription(getString(R.string.reasons_color_for, reason.label));
             h.color.setOnClickListener(v -> pickColor(reason));
             h.name.setText(reason.label);
@@ -450,7 +470,8 @@ public class ReasonsActivity extends AppCompatActivity {
 
     /** 화면의 순서대로 순서 번호를 다시 매겨 저장한다 (원래 쓰던 번호들을 작은 것부터 차례로 나눠 준다) */
     private void saveOrder() {
-        List<Reason> ordered = new ArrayList<>(adapter.items);
+        List<Reason> ordered = new ArrayList<>();
+        for (Row row : adapter.items) ordered.add(row.reason);
         List<Integer> numbers = new ArrayList<>();
         for (Reason r : ordered) numbers.add(r.sortOrder);
         Collections.sort(numbers);

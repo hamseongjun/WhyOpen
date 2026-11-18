@@ -107,6 +107,8 @@ public class WatchService extends Service implements ReasonPopup.Listener {
     private String currentPkg;
     /** 기록 중인(세션이 열려 있는) 추적 앱. 없으면 null */
     private String openPkg;
+    /** 그 기록을 시작한 시각 (repo.onAppOpened에 넘긴 값) */
+    private long openedAt;
     private long lastHeartbeat;
     private ReasonPopup popup;
 
@@ -294,6 +296,7 @@ public class WatchService extends Service implements ReasonPopup.Listener {
         currentPkg = resumed;
         if (!tracked.containsKey(resumed) || AppPrefs.isPaused(this, now)) return;
         openPkg = resumed;
+        openedAt = now;
         heartbeat(now);
         repo.onAppOpened(resumed, now, id -> { });
     }
@@ -309,24 +312,36 @@ public class WatchService extends Service implements ReasonPopup.Listener {
 
         closeOpenSession(now);                    // 이전 앱의 기록을 끝낸다
 
-        final TrackedApp app = tracked.get(resumed);
+        openSession(resumed, now);
+    }
+
+    /** 추적 앱이 맨 앞에 나왔을 때: 기록을 시작하고, 필요하면 이유 팝업을 띄운다 */
+    private void openSession(final String pkg, long now) {
+        final TrackedApp app = tracked.get(pkg);
         if (app == null) return;                  // 추적하지 않는 앱
         if (AppPrefs.isPaused(this, now)) return; // 일시정지 중에는 기록도 팝업도 하지 않는다
 
-        openPkg = resumed;
+        openPkg = pkg;
+        openedAt = now;
         heartbeat(now);
-        repo.onAppOpened(resumed, now, id -> {
+        repo.onAppOpened(pkg, now, id -> {
             if (id == UsageRepository.NO_POPUP) return;      // 30초 안에 다시 열었고 이미 답한 경우
             if (!app.popupEnabled) return;                   // 시간만 기록하는 앱
-            if (!resumed.equals(openPkg)) return;            // 그 사이에 앱을 나감
+            if (!pkg.equals(openPkg)) return;                // 그 사이에 앱을 나감
             popup.show(id, app.label);
         });
     }
 
     private void closeOpenSession(long now) {
+        long unanswered = popup.activeSessionId();   // 팝업이 아직 답을 기다리는 중이었는가
         popup.dismiss();
         if (openPkg == null) return;
-        repo.onAppClosed(openPkg, now);
+        if (unanswered >= 0) {
+            // 팝업에 답하지 않고 앱을 나갔다 → 앱을 쓴 게 아니므로 이번 실행은 기록하지 않는다
+            repo.discardSession(unanswered, openPkg, openedAt, now);
+        } else {
+            repo.onAppClosed(openPkg, now);
+        }
         openPkg = null;
         heartbeat(now);
     }
@@ -356,10 +371,32 @@ public class WatchService extends Service implements ReasonPopup.Listener {
         long now = System.currentTimeMillis();
         long until = now + AppPrefs.getPauseMinutes(this) * 60_000L;
         AppPrefs.setPauseUntil(this, until);
-        repo.deleteSession(sessionId);
+        if (openPkg != null) repo.discardSession(sessionId, openPkg, openedAt, now);
         openPkg = null;
         schedulePauseEnd(now);
         updateNotification();
+    }
+
+    /** 팝업에서 뒤로 가기를 눌렀을 때: 이번 실행은 기록하지 않고, 앱을 켜지 않은 채 홈 화면으로 나간다 */
+    @Override
+    public void onLeaveRequested(long sessionId) {
+        long now = System.currentTimeMillis();
+        final String pkg = openPkg;
+        if (pkg != null) repo.discardSession(sessionId, pkg, openedAt, now);
+        openPkg = null;
+        try {
+            startActivity(new Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_HOME)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (RuntimeException e) {
+            Log.w(TAG, "홈 화면으로 나가지 못함", e);
+        }
+        // 시스템이 홈으로 보내 주지 않아 그 앱이 여전히 맨 앞에 있다면, 다시 기록을 시작하고 묻는다
+        main.postDelayed(() -> {
+            if (pkg != null && pkg.equals(currentPkg) && openPkg == null) {
+                openSession(pkg, System.currentTimeMillis());
+            }
+        }, 1500L);
     }
 
     /** 일시정지가 끝나는 시각에 상주 알림 문구를 되돌린다 */
