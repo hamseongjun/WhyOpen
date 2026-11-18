@@ -23,6 +23,7 @@ public final class AppPrefs {
     public static final int MAX_MEMO_LENGTH = 30;
 
     private static final String KEY_ONBOARDING_DONE = "onboarding_done";
+    private static final String KEY_RECORDING = "recording_enabled";
     private static final String KEY_PAUSE_MINUTES = "pause_minutes";
     private static final String KEY_PAUSE_UNTIL = "pause_until";
     private static final String KEY_REOPEN_SECONDS = "reopen_seconds";
@@ -43,6 +44,19 @@ public final class AppPrefs {
 
     public static void setOnboardingDone(Context context, boolean done) {
         sp(context).edit().putBoolean(KEY_ONBOARDING_DONE, done).apply();
+    }
+
+    // ---------- 기록 켜기 ----------
+    /**
+     * 기록 전체를 켜고 끄는 스위치. 끄면 다시 켤 때까지 감지·팝업·사용 시간 기록을 모두 멈춘다.
+     * (일시정지는 정해진 시간이 지나면 저절로 다시 시작되는 점이 다르다)
+     */
+    public static boolean isRecordingEnabled(Context context) {
+        return sp(context).getBoolean(KEY_RECORDING, true);
+    }
+
+    public static void setRecordingEnabled(Context context, boolean enabled) {
+        sp(context).edit().putBoolean(KEY_RECORDING, enabled).apply();
     }
 
     // ---------- 일시정지 ----------

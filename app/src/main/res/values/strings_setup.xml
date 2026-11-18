@@ -25,8 +25,14 @@
     <string name="onboarding_back_to_apps">추적할 앱 다시 고르기</string>
 
     <!-- 추적 앱 -->
-    <string name="tracked_title">추적할 앱</string>
-    <string name="tracked_subtitle">많이 쓴 순서예요. 스위치를 켠 앱의 사용 시간을 기록해요.</string>
+    <string name="tracked_screen_title">추적 앱</string>
+    <string name="tracked_screen_desc">지금 사용 시간을 기록하는 앱이에요. 스위치를 끄면 그 앱은 시간만 기록하고 이유는 묻지 않아요.</string>
+    <string name="tracked_add">앱 추가</string>
+    <string name="tracked_ask_for">%1$s 켤 때 이유 묻기</string>
+    <string name="tracked_remove_for">%1$s 추적에서 빼기</string>
+    <string name="add_apps_desc">많이 쓴 순서예요. 누르면 추적 앱에 넣고, 다시 누르면 빼요.</string>
+    <string name="add_apps_add">추가</string>
+    <string name="add_apps_added">추가됨</string>
     <string name="tracked_popup">켤 때 이유 묻기</string>
     <string name="tracked_done">완료</string>
     <string name="tracked_need_one">추적할 앱을 하나 이상 골라 주세요</string>
@@ -66,6 +72,10 @@
     <string name="home_title">오늘</string>
     <string name="home_status_on">기록 중</string>
     <string name="home_status_paused">일시정지 중</string>
+    <string name="home_status_off">기록 꺼짐</string>
+    <string name="home_off_title">기록이 꺼져 있어요</string>
+    <string name="home_off_desc">추적 앱을 켜도 이유를 묻지 않아요</string>
+    <string name="home_off_button">켜기</string>
     <string name="home_hero_label">오늘 가장 오래 쓴 이유</string>
     <string name="home_hero_headline">‘%1$s’ 연 %2$s</string>
     <string name="home_hero_no_reason">오늘은 이유를 남긴 기록이 아직 없어요</string>
@@ -122,6 +132,8 @@
 
     <!-- 설정 -->
     <string name="settings_title">설정</string>
+    <string name="settings_recording">기록 켜기</string>
+    <string name="settings_recording_desc">끄면 다시 켤 때까지 이유를 묻지 않고 사용 시간도 기록하지 않아요</string>
     <string name="settings_section_target">기록 대상</string>
     <string name="settings_tracked_apps">추적 앱</string>
     <string name="settings_tracked_apps_value">%1$d개</string>

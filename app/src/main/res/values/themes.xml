@@ -1,8 +1,27 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- 앱 전체 테마. 머티리얼 부품(버튼·스위치·카드·대화상자)이 화면 설계안의 색을 쓰도록 맞춘다 -->
     <style name="Base.Theme.WhyOpen" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- 주요 버튼·켜진 스위치: 진한 남색 -->
+        <item name="colorPrimary">@color/app_ink</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/app_chip</item>
+        <item name="colorOnPrimaryContainer">@color/app_ink</item>
+        <!-- 옅은 버튼 -->
+        <item name="colorSecondary">@color/app_ink</item>
+        <item name="colorSecondaryContainer">@color/app_chip</item>
+        <item name="colorOnSecondaryContainer">@color/app_ink</item>
+        <!-- 바탕과 카드 -->
+        <item name="android:colorBackground">@color/app_bg</item>
+        <item name="colorSurface">@color/app_card</item>
+        <item name="colorSurfaceContainerLowest">@color/app_card</item>
+        <item name="colorSurfaceContainerLow">@color/app_card</item>
+        <item name="colorSurfaceContainer">@color/app_card</item>
+        <item name="colorSurfaceContainerHigh">@color/app_card</item>
+        <item name="colorSurfaceContainerHighest">@color/app_chip</item>
+        <item name="colorOnSurface">@color/app_ink</item>
+        <item name="colorOnSurfaceVariant">@color/app_muted</item>
+        <item name="colorOutline">@color/app_switch_off</item>
+        <item name="colorOutlineVariant">@color/app_line</item>
     </style>
 
     <style name="Theme.WhyOpen" parent="Base.Theme.WhyOpen" />

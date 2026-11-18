@@ -18,9 +18,10 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 
 /**
  * 설정 탭.
+ *  - 기록 켜기: 끄면 다시 켤 때까지 감지·팝업·기록을 모두 멈춘다
  *  - 기록 대상: 추적 앱 화면으로 가는 입구
  *  - 팝업 동작: 같은 실행으로 볼 시간, 일시정지 시간
- *  - 알림: 상주 알림에 오늘 기록 수를 보일지
+ *  - 알림: 상단바 위젯(기록 중 알림)에 오늘 기록 횟수를 보일지
  *  - 기타: 권한 상태 다시 확인
  * 값은 모두 AppPrefs에 저장하고, 팝업·감지 서비스는 거기서 읽는다.
  */
@@ -33,7 +34,7 @@ public class SettingsFragment extends Fragment {
     private static final String[] PAUSE_LABELS = {"10분", "30분", "1시간", "2시간"};
 
     private View rowTrackedApps, rowReopen, rowPause, rowPermissions;
-    private MaterialSwitch switchShowCount;
+    private MaterialSwitch switchShowCount, switchRecording;
 
     public SettingsFragment() {
         super(R.layout.fragment_settings);
@@ -48,6 +49,17 @@ public class SettingsFragment extends Fragment {
         rowPause = view.findViewById(R.id.rowPause);
         rowPermissions = view.findViewById(R.id.rowPermissions);
         switchShowCount = view.findViewById(R.id.switchShowCount);
+        switchRecording = view.findViewById(R.id.switchRecording);
+
+        // ---- 기록 켜기 ----
+        switchRecording.setChecked(AppPrefs.isRecordingEnabled(requireContext()));
+        view.findViewById(R.id.rowRecording).setOnClickListener(v -> {
+            boolean on = !switchRecording.isChecked();
+            switchRecording.setChecked(on);
+            AppPrefs.setRecordingEnabled(requireContext(), on);
+            if (on) WatchService.start(requireContext());   // 감지 서비스를 다시 켠다
+            else WatchService.stop(requireContext());       // 감지 서비스를 끈다 (알림도 사라진다)
+        });
 
         // ---- 추적 앱 ----
         bindRow(rowTrackedApps, R.string.settings_tracked_apps, 0);
@@ -64,7 +76,7 @@ public class SettingsFragment extends Fragment {
         bindRow(rowPause, R.string.settings_pause, R.string.settings_pause_desc);
         rowPause.setOnClickListener(v -> pickPause());
 
-        // ---- 상주 알림에 기록 수 표시 ----
+        // ---- 상단바 위젯에 기록 횟수 표시 ----
         switchShowCount.setChecked(AppPrefs.isShowCountInNotification(requireContext()));
         view.findViewById(R.id.rowShowCount).setOnClickListener(v -> {
             boolean show = !switchShowCount.isChecked();
@@ -90,6 +102,7 @@ public class SettingsFragment extends Fragment {
 
     /** 저장된 값을 각 줄 오른쪽에 보여 준다 */
     private void showValues() {
+        switchRecording.setChecked(AppPrefs.isRecordingEnabled(requireContext()));   // 홈에서 켰을 수 있으므로
         setValue(rowReopen, labelOf(REOPEN_SECONDS, REOPEN_LABELS, AppPrefs.getReopenSeconds(requireContext()), "초"));
         setValue(rowPause, labelOf(PAUSE_MINUTES, PAUSE_LABELS, AppPrefs.getPauseMinutes(requireContext()), "분"));
 

@@ -55,6 +55,9 @@
             android:name=".setup.TrackedAppsActivity"
             android:exported="false" />
         <activity
+            android:name=".setup.AddAppsActivity"
+            android:exported="false" />
+        <activity
             android:name=".home.FillEmptyActivity"
             android:exported="false" />
 
