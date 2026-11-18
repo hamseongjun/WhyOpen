@@ -76,6 +76,17 @@
             <include
                 android:id="@+id/rowTrackedApps"
                 layout="@layout/item_setting_row" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@color/app_line" />
+
+            <include
+                android:id="@+id/rowReasons"
+                layout="@layout/item_setting_row" />
         </LinearLayout>
 
         <!-- 팝업 동작 -->
@@ -149,6 +160,46 @@
                     android:clickable="false"
                     android:focusable="false" />
             </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@color/app_line" />
+
+            <include
+                android:id="@+id/rowWeekly"
+                layout="@layout/item_setting_row" />
+        </LinearLayout>
+
+        <!-- 데이터 -->
+        <TextView
+            style="@style/SectionTitle"
+            android:layout_marginTop="24dp"
+            android:text="@string/settings_section_data" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/rowExport"
+                layout="@layout/item_setting_row" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@color/app_line" />
+
+            <include
+                android:id="@+id/rowDeleteAll"
+                layout="@layout/item_setting_row" />
         </LinearLayout>
 
         <!-- 기타 -->

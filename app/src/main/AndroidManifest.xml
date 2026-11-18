@@ -58,6 +58,9 @@
             android:name=".setup.AddAppsActivity"
             android:exported="false" />
         <activity
+            android:name=".setup.ReasonsActivity"
+            android:exported="false" />
+        <activity
             android:name=".home.FillEmptyActivity"
             android:exported="false" />
 
@@ -69,6 +72,11 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="지정한 앱이 켜지는 순간을 감지해 사용 시간을 기록하고 사용 이유를 묻는 창을 띄움" />
         </service>
+
+        <!-- 주간 리포트 알림: 예약한 시각에 시스템이 깨워 준다 -->
+        <receiver
+            android:name=".report.WeeklyReportReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".popup.BootReceiver"

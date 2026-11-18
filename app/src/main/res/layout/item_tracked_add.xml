@@ -9,7 +9,9 @@
     android:focusable="true"
     android:gravity="center_vertical"
     android:minHeight="68dp"
-    android:orientation="horizontal">
+    android:orientation="horizontal"
+    android:paddingStart="2dp"
+    android:paddingEnd="2dp">
 
     <ImageView
         android:layout_width="40dp"
@@ -21,6 +23,7 @@
         app:tint="@color/app_ink" />
 
     <TextView
+        android:id="@+id/addLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"

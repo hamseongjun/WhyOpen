@@ -36,6 +36,11 @@ public class UsageRepository {
         void onResult(T result);
     }
 
+    /** 결과가 두 개일 때 */
+    public interface Callback2<A, B> {
+        void onResult(A first, B second);
+    }
+
     private static volatile UsageRepository INSTANCE;
 
     private final AppDao dao;
@@ -155,16 +160,37 @@ public class UsageRepository {
     }
 
     public void addReason(String label) {
-        io.execute(() -> dao.insertReason(new Reason(label, dao.nextReasonOrder())));
+        io.execute(() -> dao.insertReason(newReason(label)));
+    }
+
+    /** 새 이유: 맨 뒤 순서에, 아직 안 쓴 색으로 */
+    private Reason newReason(String label) {
+        Reason reason = new Reason(label, dao.nextReasonOrder());
+        reason.color = ReasonPalette.nextUnused(dao.getAllReasons());
+        return reason;
     }
 
     /** 이유를 추가하고 새 id를 돌려받는다 (팝업의 '직접 쓰기 → 선택지로 추가'에서 사용) */
     public void addReason(String label, Callback<Long> cb) {
-        io.execute(() -> post(cb, dao.insertReason(new Reason(label, dao.nextReasonOrder()))));
+        io.execute(() -> post(cb, dao.insertReason(newReason(label))));
     }
 
     public void updateReason(Reason reason) {
         io.execute(() -> dao.updateReason(reason));
+    }
+
+    /** 여러 이유를 한 번에 고친다 (순서 바꾸기) */
+    public void updateReasons(List<Reason> reasons) {
+        io.execute(() -> dao.updateReasons(reasons));
+    }
+
+    /** 숨긴 이유를 다시 보이게: 맨 뒤 순서로 돌아온다 */
+    public void unhideReason(Reason reason) {
+        io.execute(() -> {
+            reason.hidden = false;
+            reason.sortOrder = dao.nextReasonOrder();
+            dao.updateReason(reason);
+        });
     }
 
     public void deleteReason(Reason reason) {
@@ -174,6 +200,23 @@ public class UsageRepository {
     // =====================================================================
     // 3) 대시보드 · 리포트
     // =====================================================================
+
+    /** 기간 안의 기록과 이유 전체(숨긴 것 포함)를 한 번만 읽는다 (내보내기, 주간 리포트 알림용) */
+    public void getSessionsWithReasons(long from, long to, Callback2<List<UsageSession>, List<Reason>> cb) {
+        io.execute(() -> {
+            List<UsageSession> sessions = dao.getSessions(from, to);
+            List<Reason> reasons = dao.getAllReasons();
+            main.post(() -> cb.onResult(sessions, reasons));
+        });
+    }
+
+    /** 설정의 '기록 모두 지우기': 사용 기록만 지운다 (추적 앱과 이유 선택지는 남는다) */
+    public void deleteAllSessions(Runnable done) {
+        io.execute(() -> {
+            dao.deleteAllSessions();
+            main.post(done);
+        });
+    }
 
     public LiveData<List<UsageSession>> observeSessions(long from, long to) {
         return dao.observeSessions(from, to);

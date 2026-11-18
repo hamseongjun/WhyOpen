@@ -28,6 +28,9 @@ public final class AppPrefs {
     private static final String KEY_PAUSE_UNTIL = "pause_until";
     private static final String KEY_REOPEN_SECONDS = "reopen_seconds";
     private static final String KEY_SHOW_COUNT = "notification_show_count";
+    private static final String KEY_WEEKLY_ENABLED = "weekly_report_enabled";
+    private static final String KEY_WEEKLY_DAY = "weekly_report_day";
+    private static final String KEY_WEEKLY_MINUTES = "weekly_report_minutes";
     private static final String KEY_LAST_ALIVE = "service_last_alive";
     private static final String KEY_ASKED_NOTIFICATION = "asked_notification_permission";
 
@@ -100,6 +103,30 @@ public final class AppPrefs {
 
     public static void setShowCountInNotification(Context context, boolean show) {
         sp(context).edit().putBoolean(KEY_SHOW_COUNT, show).apply();
+    }
+
+    // ---------- 주간 리포트 알림 ----------
+    /** 주간 리포트 알림을 보낼지. 기본은 켬 */
+    public static boolean isWeeklyReportEnabled(Context context) {
+        return sp(context).getBoolean(KEY_WEEKLY_ENABLED, true);
+    }
+
+    public static void setWeeklyReportEnabled(Context context, boolean enabled) {
+        sp(context).edit().putBoolean(KEY_WEEKLY_ENABLED, enabled).apply();
+    }
+
+    /** 알림 요일: 1(월) ~ 7(일). 기본은 일요일 */
+    public static int getWeeklyReportDay(Context context) {
+        return sp(context).getInt(KEY_WEEKLY_DAY, 7);
+    }
+
+    /** 알림 시각: 0시부터 센 분. 기본은 오후 9시 */
+    public static int getWeeklyReportMinutes(Context context) {
+        return sp(context).getInt(KEY_WEEKLY_MINUTES, 21 * 60);
+    }
+
+    public static void setWeeklyReportTime(Context context, int dayOfWeek, int minuteOfDay) {
+        sp(context).edit().putInt(KEY_WEEKLY_DAY, dayOfWeek).putInt(KEY_WEEKLY_MINUTES, minuteOfDay).apply();
     }
 
     // ---------- 서비스 내부용 ----------

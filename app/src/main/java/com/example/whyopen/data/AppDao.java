@@ -44,8 +44,17 @@ public interface AppDao {
     @Query("SELECT * FROM reason ORDER BY sortOrder")
     LiveData<List<Reason>> observeReasons();
 
-    @Query("SELECT * FROM reason ORDER BY sortOrder")
+    /** 팝업에 보여 줄 이유: 숨기지 않은 것만 */
+    @Query("SELECT * FROM reason WHERE hidden = 0 ORDER BY sortOrder")
     List<Reason> getReasons();
+
+    /** 숨긴 것까지 전부 (통계의 이름·색, 내보내기용) */
+    @Query("SELECT * FROM reason ORDER BY sortOrder")
+    List<Reason> getAllReasons();
+
+    /** 여러 이유를 한 번에 고친다 (순서 바꾸기) */
+    @Update
+    void updateReasons(List<Reason> reasons);
 
     @Query("SELECT COALESCE(MAX(sortOrder), -1) + 1 FROM reason")
     int nextReasonOrder();
@@ -78,6 +87,14 @@ public interface AppDao {
 
     @Query("SELECT * FROM usage_session WHERE startTime BETWEEN :from AND :to ORDER BY startTime DESC")
     LiveData<List<UsageSession>> observeSessions(long from, long to);
+
+    /** 기간 안의 기록을 한 번만 읽는다 (내보내기, 주간 리포트 알림용) */
+    @Query("SELECT * FROM usage_session WHERE startTime BETWEEN :from AND :to ORDER BY startTime DESC")
+    List<UsageSession> getSessions(long from, long to);
+
+    /** 설정의 '기록 모두 지우기' */
+    @Query("DELETE FROM usage_session")
+    void deleteAllSessions();
 
     /** 팝업에서 '일시정지'를 눌렀을 때: 방금 만들어진 세션을 없던 것으로 한다 */
     @Query("DELETE FROM usage_session WHERE id = :id")
