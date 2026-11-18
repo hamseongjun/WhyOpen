@@ -78,6 +78,7 @@ public class HomeModelTest {
         HomeModel.Today today = HomeModel.summarize(sessions, REASONS, tracked());
 
         assertEquals("심심해서", today.topReasonLabel);
+        assertEquals(1L, today.topReasonKey);
         assertEquals("insta", today.topPackage);
         assertEquals(72 * MIN, today.topMs);
     }
@@ -92,6 +93,7 @@ public class HomeModelTest {
         HomeModel.Today today = HomeModel.summarize(sessions, REASONS, tracked());
 
         assertEquals("과제 자료 찾기", today.topReasonLabel);
+        assertEquals(HomeModel.KEY_MEMO, today.topReasonKey);
         assertEquals("chrome", today.topPackage);
         assertEquals(45 * MIN, today.topMs);
     }

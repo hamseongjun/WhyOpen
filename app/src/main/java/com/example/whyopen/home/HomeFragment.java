@@ -42,7 +42,7 @@ import java.util.Map;
 
 /**
  * 홈 탭. "오늘 나는 왜 폰을 켰나"에 한눈에 답하는 화면.
- *  - 오늘의 한 줄: 가장 오래 쓴 '이유 × 앱'
+ *  - 오늘의 한 줄: 가장 오래 쓴 이유를 크게, 그 아래에 "어느 앱에서 얼마나"
  *  - 오늘 총 사용 시간 · 실행 횟수 · 이유 비율 막대 (가장 큰 요소)
  *  - 빈 기록 채우기: 이유 없는 기록 수와 채우기 버튼
  *  - 최근 기록 5개
@@ -62,7 +62,7 @@ public class HomeFragment extends Fragment {
     private long todayStart;
 
     private TextView homeDate, statusText, heroLabel, heroHeadline, heroSub, totalTime, totalCount, fillTitle;
-    private View statusDot, heroDetail, fillCard, recentTitle, offCard;
+    private View statusDot, heroDot, heroDetail, fillCard, recentTitle, offCard;
     private StackedBarView reasonBar;
     private LinearLayout legendRows, recentList;
 
@@ -78,6 +78,7 @@ public class HomeFragment extends Fragment {
         statusText = view.findViewById(R.id.statusText);
         heroLabel = view.findViewById(R.id.heroLabel);
         heroHeadline = view.findViewById(R.id.heroHeadline);
+        heroDot = view.findViewById(R.id.heroDot);
         heroSub = view.findViewById(R.id.heroSub);
         heroDetail = view.findViewById(R.id.heroDetail);
         totalTime = view.findViewById(R.id.totalTime);
@@ -175,6 +176,7 @@ public class HomeFragment extends Fragment {
         if (today.count == 0) {
             // 오늘 기록이 하나도 없을 때
             heroLabel.setVisibility(View.GONE);
+            heroDot.setVisibility(View.GONE);
             heroHeadline.setText(R.string.home_hero_empty);
             heroSub.setText(R.string.home_hero_empty_sub);
             heroSub.setVisibility(View.VISIBLE);
@@ -183,15 +185,17 @@ public class HomeFragment extends Fragment {
         }
         heroDetail.setVisibility(View.VISIBLE);
 
-        // 오늘의 한 줄
+        // 오늘의 한 줄: 이유만 크게 보여 주고(어떤 말이든 어색하지 않게), 앱과 시간은 아랫줄에
         if (today.topPackage != null) {
             heroLabel.setVisibility(View.VISIBLE);
-            heroHeadline.setText(getString(R.string.home_hero_headline,
-                    today.topReasonLabel, appLabels.label(today.topPackage)));
-            heroSub.setText(TimeFormat.duration(today.topMs));
+            tintDot(heroDot, colors.colorOf(today.topReasonKey));
+            heroHeadline.setText(today.topReasonLabel);
+            heroSub.setText(getString(R.string.home_hero_sub,
+                    appLabels.label(today.topPackage), TimeFormat.duration(today.topMs)));
             heroSub.setVisibility(View.VISIBLE);
         } else {
             heroLabel.setVisibility(View.GONE);
+            heroDot.setVisibility(View.GONE);
             heroHeadline.setText(R.string.home_hero_no_reason);
             heroSub.setVisibility(View.GONE);
         }
