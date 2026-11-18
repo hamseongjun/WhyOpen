@@ -133,14 +133,31 @@
                 android:textColor="@color/app_muted"
                 android:textSize="13sp" />
 
-            <TextView
-                android:id="@+id/heroHeadline"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="@color/app_ink"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- 이유의 색 (아래 막대의 색과 같다) -->
+                <View
+                    android:id="@+id/heroDot"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/dot"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/heroHeadline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/app_ink"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/heroSub"

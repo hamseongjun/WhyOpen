@@ -47,6 +47,7 @@ public final class HomeModel {
         public List<Bucket> buckets = new ArrayList<>();     // 이유별 합계 (시간 많은 순, '이유 없음'은 맨 뒤)
         /** 오늘의 한 줄: 가장 오래 쓴 '이유 × 앱'. 이유는 선택지 이름이거나 직접 쓴 글. 이유를 남긴 기록이 없으면 null */
         public String topReasonLabel;
+        public long topReasonKey = KEY_NONE;   // 색을 고르는 데 쓴다 (선택지면 reasonId, 직접 쓴 글이면 KEY_MEMO)
         public String topPackage;
         public long topMs;
         public List<UsageSession> unanswered = new ArrayList<>();   // 채울 수 있는 빈 기록 (최근 순)
@@ -84,6 +85,7 @@ public final class HomeModel {
         Today today = new Today();
         Map<Long, Bucket> buckets = new LinkedHashMap<>();
         Map<String, Long> combos = new LinkedHashMap<>();   // "이유 이름(또는 직접 쓴 글) + 구분 글자 + 패키지" → 사용 시간
+        Map<String, Long> comboKeys = new HashMap<>();      // 같은 묶음의 이유 키
 
         for (UsageSession s : sessions) {
             today.totalMs += s.durationMs;
@@ -106,6 +108,7 @@ public final class HomeModel {
                 String combo = reason + COMBO_SEPARATOR + s.packageName;
                 Long sum = combos.get(combo);
                 combos.put(combo, (sum == null ? 0L : sum) + s.durationMs);
+                comboKeys.put(combo, key);
             }
             if (isFillable(s, tracked)) today.unanswered.add(s);
         }
@@ -128,6 +131,7 @@ public final class HomeModel {
         if (best != null) {
             int cut = best.lastIndexOf(COMBO_SEPARATOR);
             today.topReasonLabel = best.substring(0, cut);
+            today.topReasonKey = comboKeys.get(best);
             today.topPackage = best.substring(cut + 1);
             today.topMs = bestMs;
         }
