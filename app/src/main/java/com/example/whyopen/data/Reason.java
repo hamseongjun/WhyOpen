@@ -14,6 +14,8 @@ public class Reason {
     public String label;        // 예: "심심해서"
     public int sortOrder;       // 팝업에서 보여 줄 순서
     public boolean isDefault;   // 앱이 기본으로 넣어 준 선택지인지
+    public boolean hidden;      // 숨김: 팝업에서만 빠지고 지난 통계에는 그대로 남는다
+    public int color;           // 이 이유의 고정 색 (ARGB). 0이면 아직 정하지 않음
 
     public Reason() { }
 

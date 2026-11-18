@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 
 import com.example.whyopen.home.HomeFragment;
 import com.example.whyopen.popup.WatchService;
+import com.example.whyopen.report.WeeklyReport;
 import com.example.whyopen.setup.OnboardingActivity;
 import com.example.whyopen.setup.PermissionHelper;
 import com.example.whyopen.setup.SettingsFragment;
@@ -25,6 +26,9 @@ import com.example.whyopen.stats.StatsFragment;
  * 첫 실행이거나 필수 권한이 꺼져 있으면 온보딩으로 보낸다.
  */
 public class MainActivity extends AppCompatActivity {
+
+    /** 주간 리포트 알림을 눌러 열었을 때: 통계 탭을 바로 보여 준다 */
+    public static final String EXTRA_OPEN_STATS = "open_stats";
 
     private static final String STATE_TAB = "tab";
     private static final int TAB_HOME = 0;
@@ -44,6 +48,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         WatchService.start(this);   // 이미 켜져 있으면 아무 일도 없다
+        WeeklyReport.schedule(this);   // 주간 리포트 알림 예약 (이미 걸려 있으면 같은 것으로 덮어쓴다)
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
@@ -72,12 +77,20 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (savedInstanceState == null) {
-            showTab(TAB_HOME);
+            showTab(getIntent().getBooleanExtra(EXTRA_OPEN_STATS, false) ? TAB_STATS : TAB_HOME);
         } else {
             // 화면 회전 등으로 다시 만들어진 경우: 화면은 시스템이 되살리므로 탭 표시만 맞춘다
             currentTab = savedInstanceState.getInt(STATE_TAB, TAB_HOME);
             markSelected();
         }
+    }
+
+    /** 앱이 이미 떠 있을 때 주간 리포트 알림을 누른 경우 */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (tabViews != null && intent.getBooleanExtra(EXTRA_OPEN_STATS, false)) selectTab(TAB_STATS);
     }
 
     @Override

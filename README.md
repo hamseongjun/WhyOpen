@@ -38,3 +38,12 @@ UsageRepository repo = UsageRepository.getInstance(context);
 - 테이블 구조를 바꾸면 `AppDatabase`의 `version`을 1 올릴 것 (개발 중엔 기존 DB가 지워지고 새로 생성됨)
 - 테스트 데이터: `repo.seedFakeSessions(System.currentTimeMillis())` (최근 7일치 30건) → 확인 후 호출 코드 삭제
 - DB 내용 확인: View → Tool Windows → App Inspection → Database Inspector
+
+## 변경 이력 — DB 버전 2 (이유 선택지 편집)
+
+- `reason` 테이블에 `hidden`(숨김), `color`(고정 색) 칸 추가 → `AppDatabase` 버전 2
+- 버전 1 → 2는 **마이그레이션**으로 처리해서 기존 기록이 지워지지 않음 (`AppDatabase.MIGRATION_1_2`)
+- `repo.getReasons(...)`는 **숨기지 않은 이유만** 돌려줌 (팝업용). 통계·내보내기는 `observeReasons()` / `getSessionsWithReasons(...)`로 숨긴 이유까지 받음
+- 이유를 지우는 대신 숨김: 숨긴 이유는 팝업에서만 빠지고 지난 통계에는 이름과 색이 그대로 남음
+- 추가된 함수: `updateReasons`, `unhideReason`, `getSessionsWithReasons`, `deleteAllSessions`
+- 직접 쓴 기록은 `reasonId == null`이고 `memo`가 있음 → 홈·통계에서 '직접 입력'으로 따로 셈 (`HomeModel.keyOf`)
