@@ -100,6 +100,10 @@ public interface AppDao {
     @Query("DELETE FROM usage_session WHERE id = :id")
     void deleteSession(long id);
 
+    /** 방금 만들어진 세션(시작 시각이 같은 것)만 지운다. 지운 줄 수를 돌려준다 */
+    @Query("DELETE FROM usage_session WHERE id = :id AND startTime = :startTime")
+    int deleteSessionStartedAt(long id, long startTime);
+
     // ---------- 통계 (FR5) ----------
     @Query("SELECT NULL AS packageName, s.reasonId AS reasonId, r.label AS label, " +
            "SUM(s.durationMs) AS totalMs, COUNT(*) AS count " +

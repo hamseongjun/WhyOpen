@@ -35,8 +35,9 @@ public final class StatsModel {
     /** 한 이유 안에서 앱 하나가 차지한 시간, 또는 한 앱 안에서 이유 하나가 차지한 시간 */
     public static class Part {
         public long key;        // 이유 키 (앱별 보기에서)
-        public String name;     // 이유 이름 또는 패키지 이름
+        public String name;     // 이유 이름, 패키지 이름, 또는 직접 쓴 글
         public long ms;
+        public int count;
     }
 
     public static class ReasonStat {
@@ -45,6 +46,7 @@ public final class StatsModel {
         public long totalMs;
         public int count;
         public List<Part> apps = new ArrayList<>();      // 이 이유로 연 앱들 (시간 많은 순, name = 패키지 이름)
+        public List<Part> texts = new ArrayList<>();     // '직접 입력'일 때만: 직접 쓴 글별 합계 (시간 많은 순)
     }
 
     public static class AppStat {
@@ -52,7 +54,7 @@ public final class StatsModel {
         public long totalMs;
         public int count;
         public List<Part> reasons = new ArrayList<>();   // 이 앱을 연 이유들 (시간 많은 순, '이유 없음'은 맨 뒤)
-        public List<String> memos = new ArrayList<>();   // 이 앱에 직접 쓴 글 (최근 순, 같은 글은 한 번만)
+        public List<Part> memos = new ArrayList<>();     // 이 앱을 켜며 직접 쓴 글별 합계 (시간 많은 순)
     }
 
     public static class Summary {
@@ -97,6 +99,8 @@ public final class StatsModel {
                 rs.apps.add(inReason);
             }
             inReason.ms += s.durationMs;
+            inReason.count++;
+            if (key == HomeModel.KEY_MEMO) addText(rs.texts, s.memo.trim(), s.durationMs);
 
             AppStat as = byApp.get(s.packageName);
             if (as == null) {
@@ -115,23 +119,40 @@ public final class StatsModel {
                 as.reasons.add(inApp);
             }
             inApp.ms += s.durationMs;
-            if (HomeModel.hasMemo(s)) {
-                String memo = s.memo.trim();
-                if (!as.memos.contains(memo)) as.memos.add(memo);
-            }
+            inApp.count++;
+            if (key == HomeModel.KEY_MEMO) addText(as.memos, s.memo.trim(), s.durationMs);
         }
 
         summary.reasons.addAll(byReason.values());
         Collections.sort(summary.reasons, (a, b) -> compareNoneLast(a.key, a.totalMs, b.key, b.totalMs));
         for (ReasonStat rs : summary.reasons) {
             Collections.sort(rs.apps, (a, b) -> Long.compare(b.ms, a.ms));
+            Collections.sort(rs.texts, (a, b) -> Long.compare(b.ms, a.ms));
         }
         summary.apps.addAll(byApp.values());
         Collections.sort(summary.apps, (a, b) -> Long.compare(b.totalMs, a.totalMs));
         for (AppStat as : summary.apps) {
             Collections.sort(as.reasons, (a, b) -> compareNoneLast(a.key, a.ms, b.key, b.ms));
+            Collections.sort(as.memos, (a, b) -> Long.compare(b.ms, a.ms));
         }
         return summary;
+    }
+
+    /** 직접 쓴 글별 합계에 한 건을 더한다 (같은 글은 한 줄로 모은다) */
+    private static void addText(List<Part> texts, String text, long ms) {
+        for (Part p : texts) {
+            if (p.name.equals(text)) {
+                p.ms += ms;
+                p.count++;
+                return;
+            }
+        }
+        Part p = new Part();
+        p.key = HomeModel.KEY_MEMO;
+        p.name = text;
+        p.ms = ms;
+        p.count = 1;
+        texts.add(p);
     }
 
     /** 시간 많은 순으로 놓되 '이유 없음'은 항상 맨 뒤 */

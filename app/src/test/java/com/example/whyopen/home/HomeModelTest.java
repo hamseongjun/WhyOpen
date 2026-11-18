@@ -83,7 +83,21 @@ public class HomeModelTest {
     }
 
     @Test
-    public void summarize_선택지를_고른_기록이_없으면_한_줄도_없음() {
+    public void summarize_직접_쓴_이유도_오늘의_한_줄이_될_수_있다() {
+        List<UsageSession> sessions = Arrays.asList(
+                session("insta", 1L, null, 30, true),
+                session("chrome", null, "과제 자료 찾기", 25, true),
+                session("chrome", null, "과제 자료 찾기", 20, true));
+
+        HomeModel.Today today = HomeModel.summarize(sessions, REASONS, tracked());
+
+        assertEquals("과제 자료 찾기", today.topReasonLabel);
+        assertEquals("chrome", today.topPackage);
+        assertEquals(45 * MIN, today.topMs);
+    }
+
+    @Test
+    public void summarize_이유를_남긴_기록이_없으면_한_줄도_없음() {
         HomeModel.Today today = HomeModel.summarize(
                 Collections.singletonList(session("insta", null, null, 5, true)), REASONS, tracked());
         assertNull(today.topPackage);

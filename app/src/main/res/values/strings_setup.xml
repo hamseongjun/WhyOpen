@@ -118,7 +118,7 @@
     <string name="stats_empty_period">이 기간에는 기록이 없어요</string>
     <string name="stats_count">%1$d회</string>
     <string name="stats_part_time_percent">%1$s · %2$s</string>
-    <string name="stats_memo_title">남긴 메모</string>
+    <string name="stats_time_count">%1$s · %2$d회</string>
     <string name="stats_hour_caption_day">막대 높이는 그 시간에 쓴 양, 색은 가장 오래 쓴 이유예요</string>
     <string name="stats_hour_caption_week">칸의 색은 그 시간에 가장 오래 쓴 이유예요</string>
     <string name="stats_compare_title">그 전 7일과 비교</string>
