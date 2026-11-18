@@ -28,18 +28,12 @@ public interface AppDao {
     @Query("SELECT * FROM tracked_app ORDER BY label")
     LiveData<List<TrackedApp>> observeTrackedApps();
 
-    @Query("SELECT packageName FROM tracked_app WHERE popupEnabled = 1")
-    List<String> getPopupPackages();
-
     // ---------- 이유 선택지 ----------
     @Insert
     long insertReason(Reason reason);
 
     @Update
     void updateReason(Reason reason);
-
-    @Delete
-    void deleteReason(Reason reason);
 
     @Query("SELECT * FROM reason ORDER BY sortOrder")
     LiveData<List<Reason>> observeReasons();
@@ -96,33 +90,8 @@ public interface AppDao {
     @Query("DELETE FROM usage_session")
     void deleteAllSessions();
 
-    /** 팝업에서 '일시정지'를 눌렀을 때: 방금 만들어진 세션을 없던 것으로 한다 */
-    @Query("DELETE FROM usage_session WHERE id = :id")
-    void deleteSession(long id);
-
     /** 방금 만들어진 세션(시작 시각이 같은 것)만 지운다. 지운 줄 수를 돌려준다 */
     @Query("DELETE FROM usage_session WHERE id = :id AND startTime = :startTime")
     int deleteSessionStartedAt(long id, long startTime);
 
-    // ---------- 통계 (FR5) ----------
-    @Query("SELECT NULL AS packageName, s.reasonId AS reasonId, r.label AS label, " +
-           "SUM(s.durationMs) AS totalMs, COUNT(*) AS count " +
-           "FROM usage_session s LEFT JOIN reason r ON s.reasonId = r.id " +
-           "WHERE s.startTime BETWEEN :from AND :to AND s.endTime IS NOT NULL " +
-           "GROUP BY s.reasonId ORDER BY totalMs DESC")
-    LiveData<List<UsageTotal>> observeTotalsByReason(long from, long to);
-
-    @Query("SELECT s.packageName AS packageName, s.reasonId AS reasonId, r.label AS label, " +
-           "SUM(s.durationMs) AS totalMs, COUNT(*) AS count " +
-           "FROM usage_session s LEFT JOIN reason r ON s.reasonId = r.id " +
-           "WHERE s.startTime BETWEEN :from AND :to AND s.endTime IS NOT NULL " +
-           "GROUP BY s.packageName, s.reasonId ORDER BY totalMs DESC")
-    LiveData<List<UsageTotal>> observeTotalsByAppAndReason(long from, long to);
-
-    @Query("SELECT CAST(strftime('%H', s.startTime / 1000, 'unixepoch', 'localtime') AS INTEGER) AS hour, " +
-            "s.reasonId AS reasonId, r.label AS label, SUM(s.durationMs) AS totalMs, COUNT(*) AS count " +
-            "FROM usage_session s LEFT JOIN reason r ON s.reasonId = r.id " +
-            "WHERE s.startTime BETWEEN :from AND :to AND s.endTime IS NOT NULL " +
-            "GROUP BY hour, s.reasonId")
-    LiveData<List<HourlyTotal>> observeHourlyByReason(long from, long to);
 }

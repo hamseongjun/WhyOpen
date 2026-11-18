@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 기간 선택 버튼 글자색: 선택됨 = 흰색, 기본 = 진한 남색 -->
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="#FFFFFF" android:state_selected="true" />
-    <item android:color="#1F2A44" />
-</selector>
