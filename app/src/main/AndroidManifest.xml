@@ -58,11 +58,6 @@
             android:name=".home.FillEmptyActivity"
             android:exported="false" />
 
-        <!-- 통계 -->
-        <activity
-            android:name=".stats.ReportActivity"
-            android:exported="false" />
-
         <service
             android:name=".popup.WatchService"
             android:exported="false"

@@ -93,6 +93,33 @@
     <string name="fill_nothing">채울 빈 기록이 없어요</string>
     <string name="fill_write_title">이유 직접 쓰기</string>
 
+    <!-- 통계 탭 -->
+    <string name="stats_mode_day">일별</string>
+    <string name="stats_mode_week">주간별</string>
+    <string name="stats_mode_month">월별</string>
+    <string name="stats_prev">이전 기간</string>
+    <string name="stats_next">다음 기간</string>
+    <string name="stats_view_reason">이유별</string>
+    <string name="stats_view_app">앱별</string>
+    <string name="stats_view_hour">시간대별</string>
+    <string name="stats_today_suffix">%1$s · 오늘</string>
+    <string name="stats_period_total">총 %1$s · %2$d회</string>
+    <string name="stats_period_none">기록 없음</string>
+    <string name="stats_empty_period">이 기간에는 기록이 없어요</string>
+    <string name="stats_count">%1$d회</string>
+    <string name="stats_part_time_percent">%1$s · %2$s</string>
+    <string name="stats_memo_title">남긴 메모</string>
+    <string name="stats_hour_caption_day">막대 높이는 그 시간에 쓴 양, 색은 가장 오래 쓴 이유예요</string>
+    <string name="stats_hour_caption_week">칸의 색은 그 시간에 가장 오래 쓴 이유예요</string>
+    <string name="stats_compare_title">그 전 7일과 비교</string>
+    <string name="stats_compare_less">%1$s 덜 썼어요</string>
+    <string name="stats_compare_more">%1$s 더 썼어요</string>
+    <string name="stats_compare_same">그 전 7일과 비슷하게 썼어요</string>
+    <string name="stats_compare_no_data">그 전 7일의 기록이 없어 비교할 수 없어요</string>
+    <string name="stats_change_down">%1$s 줄어듦</string>
+    <string name="stats_change_up">%1$s 늘어남</string>
+    <string name="stats_calendar_hint">숫자는 그날 사용 시간(시간:분), 색은 가장 오래 쓴 이유예요. 날짜를 누르면 그날의 일별 통계로 가요.</string>
+
     <!-- 설정 -->
     <string name="settings_title">설정</string>
     <string name="settings_section_target">기록 대상</string>

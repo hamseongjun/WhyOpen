@@ -18,7 +18,7 @@ import com.example.whyopen.popup.WatchService;
 import com.example.whyopen.setup.OnboardingActivity;
 import com.example.whyopen.setup.PermissionHelper;
 import com.example.whyopen.setup.SettingsFragment;
-import com.example.whyopen.stats.DashboardFragment;
+import com.example.whyopen.stats.StatsFragment;
 
 /**
  * 앱의 틀. 아래쪽 탭(홈 · 통계 · 설정)을 누르면 위쪽 화면만 바뀐다.
@@ -93,7 +93,7 @@ public class MainActivity extends AppCompatActivity {
     private void showTab(int tab) {
         currentTab = tab;
         Fragment fragment;
-        if (tab == TAB_STATS) fragment = new DashboardFragment();
+        if (tab == TAB_STATS) fragment = new StatsFragment();
         else if (tab == TAB_SETTINGS) fragment = new SettingsFragment();
         else fragment = new HomeFragment();
         getSupportFragmentManager().beginTransaction()
