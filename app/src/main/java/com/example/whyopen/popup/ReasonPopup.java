@@ -88,10 +88,6 @@ public class ReasonPopup {
         return activeSessionId;
     }
 
-    public boolean isShowing() {
-        return root != null;
-    }
-
     /** 이유 선택지를 DB에서 읽은 뒤 팝업을 띄운다 */
     public void show(long sessionId, String appLabel) {
         dismiss();

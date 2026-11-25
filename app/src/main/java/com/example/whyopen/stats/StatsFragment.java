@@ -339,7 +339,7 @@ public class StatsFragment extends Fragment {
         }
     }
 
-    /** 앱별 보기: 앱마다 사용 시간을 이유 색으로 나눈 막대. 누르면 이유 비율과 남긴 메모가 펼쳐진다 */
+    /** 앱별 보기: 앱마다 사용 시간을 이유 색으로 나눈 막대. 누르면 이유 비율과 직접 쓴 글이 펼쳐진다 */
     private void renderApps(StatsModel.Summary summary, ReasonColors colors) {
         cardList.removeAllViews();
         LayoutInflater inflater = getLayoutInflater();

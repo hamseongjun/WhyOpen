@@ -10,8 +10,9 @@ import androidx.room.PrimaryKey;
 /**
  * 앱을 한 번 켜서 끌 때까지의 사용 기록 1건 (앱 · 시간 · 이유).
  * - 앱이 켜지면 이유 없이 먼저 저장되고, 팝업에서 이유를 고르면 reasonId가 채워진다.
- * - 건너뛰기: reasonId = null, skipped = true
- * - 팝업에 응답하지 않음: reasonId = null, skipped = false (리포트에서 '미입력')
+ * - 직접 쓰기: reasonId = null, memo에 쓴 글 (통계에서 '직접 입력')
+ * - 건너뛰기: reasonId = null, skipped = true (통계에서 '이유 없음', 홈의 빈 기록 채우기 대상)
+ * - 팝업에 답하지 않고 앱을 나가면 그 기록은 지운다 (UsageRepository.discardSession)
  * - 사용 중: endTime = null
  */
 @Entity(

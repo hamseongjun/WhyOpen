@@ -6,9 +6,7 @@ import android.os.Looper;
 
 import androidx.lifecycle.LiveData;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -132,19 +130,9 @@ public class UsageRepository {
         io.execute(() -> dao.markSkipped(sessionId));
     }
 
-    /** 팝업에서 일시정지를 눌렀을 때: 방금 만들어진 세션을 지운다 (이번 실행은 기록하지 않음) */
-    public void deleteSession(long sessionId) {
-        io.execute(() -> dao.deleteSession(sessionId));
-    }
-
     /** 서비스가 (재)시작될 때 한 번: 비정상 종료로 열린 채 남은 세션 정리 */
     public void closeStaleSessions(long now) {
         io.execute(() -> dao.closeAllOpenSessions(now));
-    }
-
-    /** 팝업 대상 앱 목록 (서비스가 시작할 때·설정이 바뀔 때 다시 불러오기) */
-    public void getPopupPackages(Callback<Set<String>> cb) {
-        io.execute(() -> post(cb, new HashSet<>(dao.getPopupPackages())));
     }
 
     /** 팝업에 보여 줄 이유 목록 (서비스에서는 LiveData 대신 이걸 사용) */
@@ -206,12 +194,8 @@ public class UsageRepository {
         });
     }
 
-    public void deleteReason(Reason reason) {
-        io.execute(() -> dao.deleteReason(reason));
-    }
-
     // =====================================================================
-    // 3) 대시보드 · 리포트
+    // 3) 홈 · 통계 · 내보내기
     // =====================================================================
 
     /** 기간 안의 기록과 이유 전체(숨긴 것 포함)를 한 번만 읽는다 (내보내기, 주간 리포트 알림용) */
@@ -233,37 +217,5 @@ public class UsageRepository {
 
     public LiveData<List<UsageSession>> observeSessions(long from, long to) {
         return dao.observeSessions(from, to);
-    }
-
-    public LiveData<List<UsageTotal>> observeTotalsByReason(long from, long to) {
-        return dao.observeTotalsByReason(from, to);
-    }
-
-    public LiveData<List<UsageTotal>> observeTotalsByAppAndReason(long from, long to) {
-        return dao.observeTotalsByAppAndReason(from, to);
-    }
-
-    public LiveData<List<HourlyTotal>> observeHourlyByReason(long from, long to) {
-        return dao.observeHourlyByReason(from, to);
-    }
-    // =====================================================================
-    // 4) 개발용: 가짜 데이터 넣기 (대시보드 테스트용, 출시 전 삭제)
-    // =====================================================================
-
-    public void seedFakeSessions(long now) {
-        io.execute(() -> {
-            String[] apps = {"com.instagram.android", "com.google.android.youtube", "com.kakao.talk"};
-            List<Reason> reasons = dao.getReasons();
-            java.util.Random rnd = new java.util.Random(42);
-            for (int i = 0; i < 30; i++) {
-                long start = now - (long) (rnd.nextDouble() * 7 * 24 * 60 * 60 * 1000L); // 최근 7일
-                UsageSession s = new UsageSession(apps[rnd.nextInt(apps.length)], start);
-                s.durationMs = (1 + rnd.nextInt(40)) * 60_000L;                       // 1~40분
-                s.endTime = start + s.durationMs;
-                int pick = rnd.nextInt(reasons.size() + 1);                            // 가끔 미입력
-                if (pick < reasons.size()) s.reasonId = reasons.get(pick).id; else s.skipped = true;
-                dao.insertSession(s);
-            }
-        });
     }
 }
